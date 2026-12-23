@@ -90,25 +90,34 @@ namespace ECommerce.API.Controllers
             public string? Category { get; set; }
         }
 
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         [HttpGet("filter-options")]
         [ProducesResponseType(typeof(DataResponse<ProductFilterOptionsResponse>), (int)HttpStatusCode.OK)]
         public async Task<ActionResult<DataResponse<ProductFilterOptionsResponse>>> GetFilterOptions([FromQuery] int categoryId)
         {
-            var productPrices = await _context.Products
-                .AsNoTracking()
-                .Where(product => product.CategoryId == categoryId && product.IsPublished && !product.IsDeleted)
-                .Select(product => product.DiscountPrice ?? product.BasePrice)
+            if (categoryId <= 0)
+                return BadRequest(DataResponse<ProductFilterOptionsResponse>.CreateFailure("Invalid category ID"));
+
+            var candidates = await _context.Products.AsNoTracking()
+                .Where(product => product.IsPublished && !product.IsDeleted)
+                .Select(product => new { product.Id, product.CategoryId, product.AdditionalCategoryIdsJson, product.Brand, Price = product.DiscountPrice ?? product.BasePrice })
                 .ToListAsync();
+            var categoryProducts = candidates.Where(product => product.CategoryId == categoryId ||
+                ECommerce.Domain.Entity.ProductCategoryMembership.Contains(product.AdditionalCategoryIdsJson, categoryId)).ToList();
+            var categoryProductIds = categoryProducts.Select(product => product.Id).ToArray();
+            var productPrices = categoryProducts.Select(product => product.Price).ToList();
 
             var attributeValues = await _context.ProductAttributeCombinationValues
                 .AsNoTracking()
                 .Where(item => !item.IsDeleted
                     && !item.ProductAttributeCombination.IsDeleted
-                    && item.ProductAttributeCombination.Product.CategoryId == categoryId
-                    && item.ProductAttributeCombination.Product.IsPublished
-                    && !item.ProductAttributeCombination.Product.IsDeleted)
+                    && categoryProductIds.Contains(item.ProductAttributeCombination.ProductId)
+                    && !item.ProductAttribute.IsDeleted
+                    && (item.ProductAttributeValue == null || !item.ProductAttributeValue.IsDeleted))
                 .Select(item => new
                 {
+                    AttributeId = item.ProductAttributeId,
+                    ValueId = item.ProductAttributeValueId,
                     AttributeName = item.ProductAttribute.Name,
                     item.ProductAttribute.IsPersonalizationText,
                     Value = item.ProductAttributeValue != null ? item.ProductAttributeValue.Value : null
@@ -120,6 +129,12 @@ namespace ECommerce.API.Controllers
 
             var response = new ProductFilterOptionsResponse
             {
+                Brands = categoryProducts.Select(product => product.Brand).Where(brand => !string.IsNullOrWhiteSpace(brand)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(brand => brand).ToList(),
+                Attributes = attributeValues.Where(item => !item.IsPersonalizationText && item.ValueId.HasValue && !string.IsNullOrWhiteSpace(item.Value))
+                    .GroupBy(item => new { item.AttributeId, item.AttributeName })
+                    .Select(group => new FilterAttribute(group.Key.AttributeId, group.Key.AttributeName,
+                        group.GroupBy(item => item.ValueId!.Value).Select(values => new FilterAttributeValue(values.Key, values.First().Value!)).OrderBy(value => value.Name).ToList()))
+                    .OrderBy(attribute => attribute.Name).ToList(),
                 Sizes = attributeValues
                     .Where(item => !item.IsPersonalizationText && Contains(item.AttributeName, "beden", "ölçü", "numara"))
                     .Select(item => item.Value)
@@ -152,8 +167,13 @@ namespace ECommerce.API.Controllers
             return Ok(DataResponse<ProductFilterOptionsResponse>.CreateSuccess(response));
         }
 
+        public sealed record FilterAttributeValue(int Id, string Name);
+        public sealed record FilterAttribute(int Id, string Name, List<FilterAttributeValue> Values);
+
         public sealed class ProductFilterOptionsResponse
         {
+            public List<string> Brands { get; set; } = [];
+            public List<FilterAttribute> Attributes { get; set; } = [];
             public List<string> Sizes { get; set; } = [];
             public List<string> Colors { get; set; } = [];
             public List<string> Materials { get; set; } = [];
@@ -209,6 +229,7 @@ namespace ECommerce.API.Controllers
         /// <summary>
         /// Tüm ürünleri sayfalama ile getirir
         /// </summary>
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         [HttpGet]
         [ProducesResponseType(typeof(PagedResponse<ProductListDto>), (int)HttpStatusCode.OK)]
         public async Task<ActionResult<PagedResponse<ProductListDto>>> GetProducts([FromQuery] ProductFilterDto filter)
@@ -217,6 +238,8 @@ namespace ECommerce.API.Controllers
             {
                 // Bu uç nokta mağaza vitrini içindir. Taslaklar yalnızca yönetim uç noktalarından görülebilir.
                 filter.IsPublished = true;
+                if (filter.PageNumber < 1 || filter.PageSize < 1 || filter.PageSize > 100 || filter.AttributeValueIds.Count > 100)
+                    return BadRequest(BaseResponse.CreateFailure("Invalid pagination or filters"));
                 var (products, totalCount) = await _productService.GetPagedProductsAsync(filter);
                 var productDtos = products.Select(product => product.ToListDto()).ToList();
 
@@ -347,6 +370,7 @@ namespace ECommerce.API.Controllers
         /// <summary>
         /// Kategoriye göre ürünleri getirir
         /// </summary>
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         [HttpGet("category/{categoryId:int}")]
         [ProducesResponseType(typeof(DataResponse<IReadOnlyList<ProductListDto>>), (int)HttpStatusCode.OK)]
         public async Task<ActionResult<DataResponse<IReadOnlyList<ProductListDto>>>> GetProductsByCategory(int categoryId)

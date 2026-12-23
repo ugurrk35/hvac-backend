@@ -1,4 +1,4 @@
-﻿using ECommerce.Domain.Entity;
+using ECommerce.Domain.Entity;
 using ECommerce.Domain.Interfaces;
 using ECommerce.Repository.Data;
 using Microsoft.EntityFrameworkCore;
@@ -109,11 +109,12 @@ namespace ECommerce.Repository.Repo
         // Kategoriye göre ürün listeleme
         public virtual async Task<IReadOnlyList<Product>> GetByCategoryIdAsync(int categoryId)
         {
-            return await _dbContext.Products
-                .Where(p => p.CategoryId == categoryId && p.Quantity > 0)
+            var products = await _dbContext.Products
+                .Where(p => !p.IsDeleted)
                 .Include(p => p.ProductImages)
-                .ThenInclude (p => p.Image)
+                .ThenInclude(p => p.Image)
                 .ToListAsync();
+            return products.Where(p => p.CategoryId == categoryId || ProductCategoryMembership.Contains(p.AdditionalCategoryIdsJson, categoryId)).ToList();
         }
 
         // Fiyat aralığına göre ürün listeleme
@@ -195,10 +196,10 @@ namespace ECommerce.Repository.Repo
                 query = query.Where(p => p.CategoryId == categoryId.Value);
 
             if (minPrice.HasValue)
-                query = query.Where(p => p.BasePrice >= minPrice.Value);
+                query = query.Where(p => (p.DiscountPrice ?? p.BasePrice) >= minPrice.Value);
 
             if (maxPrice.HasValue)
-                query = query.Where(p => p.BasePrice <= maxPrice.Value);
+                query = query.Where(p => (p.DiscountPrice ?? p.BasePrice) <= maxPrice.Value);
 
             if (inStock.HasValue)
             {

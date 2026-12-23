@@ -9,13 +9,13 @@ namespace ECommerce.Service.Mapping.Manual;
 
 public static class ProductCategoryMappings
 {
-    public static CategoryDto ToDto(this Category source) => new()
+    public static CategoryDto ToDto(this Category source, bool publicOnly = false) => new()
     {
         Id = source.Id, Name = source.Name, Slug = source.Slug, Description = source.Description,
         MetaTitle = source.MetaTitle, MetaDescription = source.MetaDescription, MetaKeywords = source.MetaKeywords,
         CanonicalUrl = source.CanonicalUrl, OgTitle = source.OgTitle, OgDescription = source.OgDescription,
         OgImage = source.OgImage, TwitterCardType = source.TwitterCardType,
-        Products = source.products?.Select(product => new ProductSummaryDto { Id = product.Id, Name = product.Name }).ToList() ?? new()
+        Products = source.products?.Where(product => !publicOnly || (product.IsPublished && !product.IsDeleted)).Select(product => new ProductSummaryDto { Id = product.Id, Name = product.Name }).ToList() ?? new()
     };
 
     public static Category ToEntity(this CategoryCreateDto source) => new()

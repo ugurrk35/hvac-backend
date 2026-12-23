@@ -1,4 +1,4 @@
-﻿using ECommerce.Domain.Entity;
+using ECommerce.Domain.Entity;
 using ECommerce.Domain.Interfaces;
 using ECommerce.Repository.Data;
 using Microsoft.EntityFrameworkCore;
@@ -20,13 +20,13 @@ namespace ECommerce.Repository.Repo
         {
             return await _dbContext.Categories
                 .Include(c => c.products)
-                .FirstOrDefaultAsync(c => c.Slug == slug && c.IsActive);
+                .FirstOrDefaultAsync(c => c.Slug == slug && c.IsActive && !c.IsDeleted);
         }
 
         public async Task<IReadOnlyList<Category>> GetAllActiveAsync()
         {
             return await _dbContext.Categories
-                .Where(c => c.IsActive)
+                .Where(c => c.IsActive && !c.IsDeleted)
                 .OrderBy(c => c.Name)
                 .ToListAsync();
         }
@@ -40,14 +40,14 @@ namespace ECommerce.Repository.Repo
         {
             return await _dbContext.Categories
                 .Include(c => c.products)
-                .FirstOrDefaultAsync(c => c.Id == id && c.IsActive);
+                .FirstOrDefaultAsync(c => c.Id == id && c.IsActive && !c.IsDeleted);
         }
 
         public async Task<IReadOnlyList<Category>> SearchAsync(string keyword)
         {
             return await _dbContext.Categories
                 .Where(c =>
-                    c.IsActive &&
+                    c.IsActive && !c.IsDeleted &&
                     (c.Name.Contains(keyword) || c.Description.Contains(keyword)))
                 .OrderBy(c => c.Name)
                 .ToListAsync();
@@ -56,7 +56,7 @@ namespace ECommerce.Repository.Repo
         public async Task<IReadOnlyList<Category>> GetTopCategoriesAsync(int count)
         {
             return await _dbContext.Categories
-                .Where(c => c.IsActive)
+                .Where(c => c.IsActive && !c.IsDeleted)
                 .OrderByDescending(c => c.products.Count) // Ürün sayısına göre sırala
                 .Take(count)
                 .Include(c => c.products)

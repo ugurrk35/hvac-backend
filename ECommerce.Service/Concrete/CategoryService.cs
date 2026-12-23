@@ -1,4 +1,4 @@
-﻿using ECommerce.Domain.Entity;
+using ECommerce.Domain.Entity;
 using ECommerce.Domain.Interfaces;
 using ECommerce.Service.Abstract;
 using ECommerce.Service.Concrete.Base;
@@ -168,7 +168,14 @@ namespace ECommerce.Service.Concrete
             existingCategory.Name = category.Name;
             existingCategory.Description = category.Description;
             existingCategory.Slug = category.Slug;
-            existingCategory.IsActive = true;
+            existingCategory.MetaTitle = category.MetaTitle;
+            existingCategory.MetaDescription = category.MetaDescription;
+            existingCategory.MetaKeywords = category.MetaKeywords;
+            existingCategory.CanonicalUrl = category.CanonicalUrl;
+            existingCategory.OgTitle = category.OgTitle;
+            existingCategory.OgDescription = category.OgDescription;
+            existingCategory.OgImage = category.OgImage;
+            existingCategory.TwitterCardType = category.TwitterCardType;
             existingCategory.LastModifiedAt = DateTime.UtcNow;
 
             await _unitOfWork.CategoryRepository.UpdateAsync(existingCategory);
@@ -274,8 +281,8 @@ namespace ECommerce.Service.Concrete
             // Check slug uniqueness for new categories or changed slugs
             if (!string.IsNullOrWhiteSpace(category.Slug))
             {
-                var existingCategory = await _unitOfWork.CategoryRepository.GetBySlugAsync(category.Slug);
-                if (existingCategory != null && existingCategory.Id != category.Id)
+                var existingCategory = category.Id > 0 ? await _unitOfWork.CategoryRepository.GetByIdAsync(category.Id) : null;
+                if (await _unitOfWork.CategoryRepository.SlugExistsAsync(category.Slug) && existingCategory?.Slug != category.Slug)
                     errors.Add($"A category with slug '{category.Slug}' already exists");
             }
 

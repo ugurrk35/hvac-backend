@@ -207,12 +207,26 @@ namespace ECommerce.Service.Concrete
             {
                 allFilteredProducts = allFilteredProducts
                     .Where(product => product.CategoryId == filter.CategoryId.Value ||
-                        HasSecondaryCategory(product, filter.CategoryId.Value))
+                        ProductCategoryMembership.Contains(product.AdditionalCategoryIdsJson, filter.CategoryId.Value))
                     .ToList();
             }
 
             // Apply additional filters
             var query = allFilteredProducts.AsQueryable();
+            if (filter.AttributeValueIds?.Count > 0)
+            {
+                var requested = filter.AttributeValueIds.Distinct().ToHashSet();
+                var selectedValues = await _dbContext.ProductAttributeValues.AsNoTracking()
+                    .Where(v => requested.Contains(v.Id) && !v.IsDeleted && !v.ProductAttribute.IsDeleted && !v.ProductAttribute.IsPersonalizationText)
+                    .Select(v => new { v.Id, v.ProductAttributeId }).ToListAsync();
+                var groups = selectedValues.GroupBy(v => v.ProductAttributeId)
+                    .Select(g => g.Select(v => v.Id).ToHashSet()).ToList();
+                if (!requested.SetEquals(groups.SelectMany(group => group)))
+                    query = query.Where(_ => false);
+                else
+                    query = query.Where(p => groups.All(group => p.ProductAttributeCombination.Any(c => !c.IsDeleted &&
+                        c.ProductAttributeCombinationValues.Any(v => !v.IsDeleted && v.ProductAttributeValueId.HasValue && group.Contains(v.ProductAttributeValueId.Value)))));
+            }
 
             if (!string.IsNullOrWhiteSpace(filter.Size))
             {
@@ -245,7 +259,7 @@ namespace ECommerce.Service.Concrete
 
             if (!string.IsNullOrWhiteSpace(filter.Brand))
             {
-                query = query.Where(p => p.Brand.Contains(filter.Brand, StringComparison.OrdinalIgnoreCase));
+                query = query.Where(p => !string.IsNullOrEmpty(p.Brand) && p.Brand.Equals(filter.Brand, StringComparison.OrdinalIgnoreCase));
             }
 
             if (filter.IsPublished.HasValue)

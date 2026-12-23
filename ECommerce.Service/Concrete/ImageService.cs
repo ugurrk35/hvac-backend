@@ -1,14 +1,10 @@
-﻿using ECommerce.Domain.Entity;
+using ECommerce.Domain.Entity;
 using ECommerce.Domain.Interfaces;
 using ECommerce.Service.Abstract;
 using ECommerce.Service.Concrete.Base;
 using ECommerce.Service.Dtos.ImageDtos;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
-using SixLabors.ImageSharp.Formats.Jpeg;
-using SixLabors.ImageSharp.Formats.Png;
-using SixLabors.ImageSharp.Formats.Webp;
-using SixLabors.ImageSharp.Processing;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,8 +15,7 @@ namespace ECommerce.Service.Concrete
 {
     public class ImageService : Service<Image>, IImageService
     {
-        private const long MaxUploadBytes = 5 * 1024 * 1024;
-        private const long MaxImagePixels = 24_000_000;
+        private static readonly SemaphoreSlim ImageProcessingSlots = new(1, 1);
         private readonly IImageRepository _imageRepository;
         private readonly ILogger<ImageService> _logger;
         private readonly string _uploadPath;
@@ -28,11 +23,14 @@ namespace ECommerce.Service.Concrete
 
 
         public ImageService(IImageRepository imageRepository, IUnitOfWork unitOfWork,ILogger<ImageService> logger)
-            : base(imageRepository,unitOfWork)
+            : this(imageRepository, unitOfWork, logger, Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "images")) { }
+
+        public ImageService(IImageRepository imageRepository, IUnitOfWork unitOfWork, ILogger<ImageService> logger, string uploadPath)
+            : base(imageRepository, unitOfWork)
         {
             _imageRepository = imageRepository;
             _logger = logger;
-            _uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "images");
+            _uploadPath = Path.GetFullPath(uploadPath);
 
             if (!Directory.Exists(_uploadPath))
             {
@@ -70,60 +68,65 @@ namespace ECommerce.Service.Concrete
         // Custom methods
         public async Task<Image> UploadImageAsync(IFormFile file, string title, string altText = null, string caption = null)
         {
-            if (file == null || file.Length == 0)
-                throw new ArgumentException("File is empty or null");
+            if (file == null || file.Length <= 0 || file.Length > SafeImageCodec.MaxUploadBytes)
+                throw new ArgumentException("Image file must be between 1 byte and 5 MB");
 
-            if (file.Length > MaxUploadBytes)
-                throw new ArgumentException("File size cannot exceed 5 MB");
-
-            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
-            var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
-
-            if (!allowedExtensions.Contains(fileExtension))
-                throw new ArgumentException("Invalid file extension");
-
-            await using var input = file.OpenReadStream();
-            var format = SixLabors.ImageSharp.Image.DetectFormat(input);
-            input.Position = 0;
-            using var image = SixLabors.ImageSharp.Image.Load(input);
-            var detectedExtension = format.Name.ToUpperInvariant() switch
+            var expectedFormat = SafeImageCodec.FormatForExtension(Path.GetExtension(file.FileName));
+            await ImageProcessingSlots.WaitAsync();
+            try
             {
-                "JPEG" => ".jpg",
-                "PNG" => ".png",
-                "WEBP" => ".webp",
-                _ => throw new ArgumentException("Unsupported image content")
-            };
+                await using var input = file.OpenReadStream();
+                var bytes = await SafeImageCodec.ReadBoundedAsync(input, SafeImageCodec.MaxUploadBytes);
+                using var image = SafeImageCodec.Decode(bytes, expectedFormat, out var format);
+                var extension = SafeImageCodec.ExtensionForFormat(format);
+                var encoded = SafeImageCodec.Encode(image, format, 90);
 
-            if (image.Width <= 0 || image.Height <= 0 || (long)image.Width * image.Height > MaxImagePixels)
-                throw new ArgumentException("Image dimensions are not allowed");
-
-            var fileName = $"{Guid.NewGuid()}{detectedExtension}";
-            var filePath = Path.Combine(_uploadPath, fileName);
-            var url = $"/uploads/images/{fileName}";
-            await using (var output = File.Create(filePath))
-            {
-                switch (detectedExtension)
-                {
-                    case ".jpg": await image.SaveAsync(output, new JpegEncoder { Quality = 90 }); break;
-                    case ".png": await image.SaveAsync(output, new PngEncoder()); break;
-                    case ".webp": await image.SaveAsync(output, new WebpEncoder { Quality = 90 }); break;
-                }
-            }
-
-                var imageEntity = new Domain.Entity.Image
+                var imageEntity = new Image
                 {
                     Title = title,
                     AltText = altText,
                     Caption = caption,
-                    Url = url,
                     Width = image.Width,
                     Height = image.Height,
-                    FileExtension = detectedExtension,
-                    SizeInBytes = checked((int)new FileInfo(filePath).Length),
+                    FileExtension = extension,
+                    SizeInBytes = encoded.Length,
                     UploadedAt = DateTime.UtcNow
                 };
+                return await SaveNewImageAsync(imageEntity, encoded);
+            }
+            finally { ImageProcessingSlots.Release(); }
+        }
 
-            return await AddAsync(imageEntity);
+        private async Task<Image> SaveNewImageAsync(Image entity, byte[] bytes)
+        {
+            var name = Guid.NewGuid().ToString("N") + entity.FileExtension;
+            var path = Path.Combine(_uploadPath, name);
+            entity.Url = "/uploads/images/" + name;
+            var created = false;
+            try
+            {
+                await using (var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true))
+                {
+                    created = true;
+                    await output.WriteAsync(bytes);
+                }
+                return await AddAsync(entity);
+            }
+            catch
+            {
+                if (created) File.Delete(path);
+                throw;
+            }
+        }
+
+        private string? FindStoredFile(Image entity)
+        {
+            var name = Path.GetFileName(entity.Url);
+            if (string.IsNullOrWhiteSpace(name)) return null;
+            _ = SafeImageCodec.FormatForExtension(Path.GetExtension(name));
+            var path = Path.Combine(_uploadPath, name);
+            if (!File.Exists(path) || (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0) return null;
+            return path;
         }
 
         public async Task<IEnumerable<Image>> GetImagesByExtensionAsync(string extension)
@@ -193,41 +196,57 @@ namespace ECommerce.Service.Concrete
 
         public async Task<bool> OptimizeImageAsync(int imageId)
         {
+            await ImageProcessingSlots.WaitAsync();
             try
             {
-                var imageEntity = await GetByIdAsync(imageId);
-                if (imageEntity == null) return false;
+                var entity = await GetByIdAsync(imageId);
+                if (entity == null) return false;
+                var path = FindStoredFile(entity);
+                if (path == null) return false;
 
-                var filePath = Path.Combine(_uploadPath, Path.GetFileName(imageEntity.Url));
-                if (!File.Exists(filePath)) return false;
+                var targetFormat = SafeImageCodec.FormatForExtension(Path.GetExtension(path));
+                byte[] source;
+                await using (var input = File.OpenRead(path))
+                    source = await SafeImageCodec.ReadBoundedAsync(input, SafeImageCodec.MaxStoredBytes);
+                // Older versions sometimes saved JPEG bytes behind PNG/WebP filenames.
+                // Decode the real format and repair it without changing the existing URL.
+                using var image = SafeImageCodec.Decode(source, null, out var actualFormat);
+                var encoded = SafeImageCodec.Encode(image, targetFormat, 85);
+                if (encoded.Length >= source.Length && targetFormat == actualFormat) return true;
 
-                using (var image = SixLabors.ImageSharp.Image.Load(filePath))
+                var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                var backup = path + "." + Guid.NewGuid().ToString("N") + ".bak";
+                var originalSize = entity.SizeInBytes;
+                var originalWidth = entity.Width;
+                var originalHeight = entity.Height;
+                var originalExtension = entity.FileExtension;
+                var replaced = false;
+                try
                 {
-                    // Resim optimizasyonu (kalite ayarı)
-                    var encoder = new SixLabors.ImageSharp.Formats.Jpeg.JpegEncoder()
-                    {
-                        Quality = 85
-                    };
-
-                    var backupPath = filePath + ".backup";
-                    File.Move(filePath, backupPath);
-
-                    // Yeni dosyayı oluştur ve encode ederek yaz
-                    await using (var outputStream = File.Create(filePath))
-                    {
-                        await image.SaveAsync(outputStream, encoder);
-                    }
-
-                    // Yeni boyutu al ve güncelle
-                    var newFileInfo = new FileInfo(filePath);
-                    imageEntity.SizeInBytes = (int)newFileInfo.Length;
-
-                    await UpdateAsync(imageEntity);
-
-                    // Backup dosyasını sil
-                    File.Delete(backupPath);
+                    await using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true))
+                        await output.WriteAsync(encoded);
+                    File.Replace(temporary, path, backup);
+                    replaced = true;
+                    entity.SizeInBytes = encoded.Length;
+                    entity.Width = image.Width;
+                    entity.Height = image.Height;
+                    entity.FileExtension = Path.GetExtension(path).ToLowerInvariant();
+                    await UpdateAsync(entity);
                 }
-
+                catch
+                {
+                    if (replaced && File.Exists(backup))
+                        File.Move(backup, path, overwrite: true);
+                    entity.SizeInBytes = originalSize;
+                    entity.Width = originalWidth;
+                    entity.Height = originalHeight;
+                    entity.FileExtension = originalExtension;
+                    throw;
+                }
+                finally { if (File.Exists(temporary)) File.Delete(temporary); }
+                // Database and file are now committed. Backup cleanup failure must not roll back a successful update.
+                try { if (File.Exists(backup)) File.Delete(backup); }
+                catch (IOException) { _logger.LogWarning("Could not clean up optimized image backup for {ImageId}", imageId); }
                 return true;
             }
             catch (Exception ex)
@@ -235,46 +254,40 @@ namespace ECommerce.Service.Concrete
                 _logger.LogError(ex, "Error optimizing image with id {ImageId}", imageId);
                 return false;
             }
+            finally { ImageProcessingSlots.Release(); }
         }
-
 
         public async Task<Image> ResizeImageAsync(int imageId, int newWidth, int newHeight)
         {
-            var imageEntity = await GetByIdAsync(imageId);
-            if (imageEntity == null) return null;
-
-            var filePath = Path.Combine(_uploadPath, Path.GetFileName(imageEntity.Url));
-            if (!File.Exists(filePath)) return null;
-
-            var newFileName = $"{Guid.NewGuid()}{imageEntity.FileExtension}";
-            var newFilePath = Path.Combine(_uploadPath, newFileName);
-            var newUrl = $"/uploads/images/{newFileName}";
-
-            using (var image = SixLabors.ImageSharp.Image.Load(filePath))
+            SafeImageCodec.ValidateDimensions(newWidth, newHeight);
+            await ImageProcessingSlots.WaitAsync();
+            try
             {
-                image.Mutate(x => x.Resize(newWidth, newHeight));
+                var entity = await GetByIdAsync(imageId);
+                if (entity == null) return null;
+                var path = FindStoredFile(entity);
+                if (path == null) return null;
+                var format = SafeImageCodec.FormatForExtension(Path.GetExtension(path));
+                byte[] source;
+                await using (var input = File.OpenRead(path))
+                    source = await SafeImageCodec.ReadBoundedAsync(input, SafeImageCodec.MaxStoredBytes);
+                using var image = SafeImageCodec.Decode(source, null, out _);
+                using var resized = SafeImageCodec.Resize(image, newWidth, newHeight);
+                var encoded = SafeImageCodec.Encode(resized, format, 90);
 
-                await using var stream = File.Create(newFilePath);
-                await image.SaveAsync(stream, new JpegEncoder()); // veya başka encoder
-            
-
-            var newFileInfo = new FileInfo(newFilePath);
-
-                var newImageEntity = new Image
+                return await SaveNewImageAsync(new Image
                 {
-                    Title = $"{imageEntity.Title} (Resized)",
-                    AltText = imageEntity.AltText,
-                    Caption = imageEntity.Caption,
-                    Url = newUrl,
-                    Width = newWidth,
-                    Height = newHeight,
-                    FileExtension = imageEntity.FileExtension,
-                    SizeInBytes = (int)newFileInfo.Length,
+                    Title = entity.Title + " (Resized)",
+                    AltText = entity.AltText,
+                    Caption = entity.Caption,
+                    Width = resized.Width,
+                    Height = resized.Height,
+                    FileExtension = SafeImageCodec.ExtensionForFormat(format),
+                    SizeInBytes = encoded.Length,
                     UploadedAt = DateTime.UtcNow
-                };
-
-                return await AddAsync(newImageEntity);
+                }, encoded);
             }
+            finally { ImageProcessingSlots.Release(); }
         }
 
         public async Task<Image> UpdateImageAsync(UpdateImageDto dto)

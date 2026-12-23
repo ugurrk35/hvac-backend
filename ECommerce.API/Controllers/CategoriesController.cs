@@ -27,14 +27,16 @@ namespace ECommerce.API.Controllers
             _categoryService = categoryService;
         }
 
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         [HttpGet("active")]
         public async Task<ActionResult<DataResponse<List<CategoryDto>>>> GetAllActive()
         {
             var categories = await _categoryService.GetAllActiveAsync();
-            var result = categories.Select(category => category.ToDto()).ToList();
+            var result = categories.Select(category => category.ToDto(publicOnly: true)).ToList();
             return Ok(DataResponse<List<CategoryDto>>.CreateSuccess(result));
         }
 
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         [HttpGet("slug/{slug}")]
         [Obsolete("Use GET /api/resolve-slug/{slug} instead")] 
         public async Task<ActionResult<DataResponse<CategoryDto>>> GetBySlug(string slug)
@@ -43,10 +45,11 @@ namespace ECommerce.API.Controllers
             if (category == null)
                 return NotFound(DataResponse<CategoryDto>.CreateFailure("Kategori bulunamadı."));
 
-            var result = category.ToDto();
+            var result = category.ToDto(publicOnly: true);
             return Ok(DataResponse<CategoryDto>.CreateSuccess(result));
         }
 
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         [HttpGet("{id:int}")]
         public async Task<ActionResult<DataResponse<CategoryDto>>> GetById(int id)
         {
@@ -54,11 +57,12 @@ namespace ECommerce.API.Controllers
             if (category == null)
                 return NotFound(DataResponse<CategoryDto>.CreateFailure("Kategori bulunamadı."));
 
-            var result = category.ToDto();
+            var result = category.ToDto(publicOnly: true);
             return Ok(DataResponse<CategoryDto>.CreateSuccess(result));
         }
 
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<ActionResult<DataResponse<CategoryDto>>> Create([FromBody] CategoryCreateDto dto)
         {
@@ -74,6 +78,7 @@ namespace ECommerce.API.Controllers
             }
 
             var entity = dto.ToEntity();
+            entity.Slug = entity.Slug?.Trim() ?? string.Empty;
             var validationErrors = await _categoryService.ValidateCategoryAsync(entity);
 
             if (validationErrors.Count > 0)
@@ -91,6 +96,7 @@ namespace ECommerce.API.Controllers
         //    return Ok(DataResponse<List<CategoryDto>>.CreateSuccess(_mapper.Map<List<CategoryDto>>(result)));
         //}
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{id:int}")]
         public async Task<ActionResult<BaseResponse>> Delete(int id)
         {

@@ -25,7 +25,7 @@ namespace ECommerce.API.Controllers
 
         [HttpGet("api/routes/resolve/{slug}")]
         [HttpGet("api/resolve-slug/{slug}")] // alias as requested
-        [CacheResponse(60)] // Redis cache 60s via attribute
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         [AllowAnonymous]
         public async Task<IActionResult> Resolve(string slug)
         {
@@ -46,7 +46,7 @@ namespace ECommerce.API.Controllers
                         {
                             var p = await _db.Products.AsNoTracking()
                                 .Include(x => x.ProductImages).ThenInclude(pi => pi.Image)
-                                .Where(x => x.Id == route.EntityId && x.IsPublished && !x.IsDeleted)
+                                .Where(x => x.Id == route.EntityId && x.Slug == slug && x.IsPublished && !x.IsDeleted)
                                 .Select(x => new
                                 {
                                     id = x.Id,
@@ -62,7 +62,7 @@ namespace ECommerce.API.Controllers
                         else if (string.Equals(route.EntityType, "category", StringComparison.OrdinalIgnoreCase))
                         {
                             var c = await _db.Categories.AsNoTracking()
-                                .Where(x => x.Id == route.EntityId && x.IsActive && !x.IsDeleted)
+                                .Where(x => x.Id == route.EntityId && x.Slug == slug && x.IsActive && !x.IsDeleted)
                                 .Select(x => new { id = x.Id, name = x.Name, slug = x.Slug, description = x.Description })
                                 .FirstOrDefaultAsync();
                             if (c != null)

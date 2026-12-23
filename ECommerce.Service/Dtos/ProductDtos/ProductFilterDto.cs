@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -18,6 +18,7 @@ namespace ECommerce.Service.Dtos.ProductDtos
         public string? Material { get; set; }
         public bool? Personalizable { get; set; }
         public List<int> TagIds { get; set; } = new();
+        public List<int> AttributeValueIds { get; set; } = new();
         public string? Brand { get; set; }
         public bool? IsPublished { get; set; }
         public string SortBy { get; set; } = "name"; // name, price, date, popularity

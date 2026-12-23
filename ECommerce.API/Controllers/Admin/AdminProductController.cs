@@ -45,10 +45,29 @@ namespace ECommerce.API.Controllers.Admin
             _configuration = configuration;
         }
 
+        private async Task<bool> CategoryIdsAreValidAsync(int primaryId, IEnumerable<int>? secondaryIds)
+        {
+            var ids = (secondaryIds ?? []).Append(primaryId).Distinct().ToArray();
+            if (ids.Any(id => id <= 0)) return false;
+            return await _db.Categories.CountAsync(c => ids.Contains(c.Id) && c.IsActive && !c.IsDeleted) == ids.Length;
+        }
+
+        private async Task<bool> SlugBelongsToAnotherEntityAsync(string slug, int entityId) =>
+            await _db.Categories.AnyAsync(c => c.Slug == slug && !c.IsDeleted)
+            || await _db.DomainRoutes.AnyAsync(r => r.Slug == slug && (r.EntityType != "product" || r.EntityId != entityId));
+
         private async Task UpsertDomainRouteAsync(string slug, int entityId)
         {
             if (string.IsNullOrWhiteSpace(slug) || entityId <= 0) return;
             var existing = await _db.DomainRoutes.FirstOrDefaultAsync(r => r.Slug == slug);
+            if (existing != null && (existing.EntityType != "product" || existing.EntityId != entityId))
+                return;
+            var older = await _db.DomainRoutes.Where(r => r.EntityType == "product" && r.EntityId == entityId && r.IsActive && r.Slug != slug).ToListAsync();
+            foreach (var route in older)
+            {
+                route.IsActive = false;
+                route.UpdatedAt = DateTime.UtcNow;
+            }
             if (existing == null)
             {
                 _db.DomainRoutes.Add(new ECommerce.Domain.Entity.DomainRoute
@@ -151,6 +170,11 @@ namespace ECommerce.API.Controllers.Admin
                 }
 
                 // Slug uniqueness check (excluding current product)
+                updateDto.Slug = updateDto.Slug.Trim();
+                if (!await CategoryIdsAreValidAsync(updateDto.CategoryId, updateDto.AdditionalCategoryIds))
+                    return BadRequest(BaseResponse.CreateFailure("One or more category IDs are invalid or inactive"));
+                if (await SlugBelongsToAnotherEntityAsync(updateDto.Slug, id))
+                    return Conflict(BaseResponse.CreateFailure("Slug already belongs to another entity"));
                 var isSlugUnique = await _productService.IsSlugUniqueAsync(updateDto.Slug, id);
                 if (!isSlugUnique)
                 {
@@ -289,6 +313,10 @@ namespace ECommerce.API.Controllers.Admin
                 }
                 createDto.Slug = createDto.Slug.Trim();
                 // Slug uniqueness check
+                if (!await CategoryIdsAreValidAsync(createDto.CategoryId, createDto.AdditionalCategoryIds))
+                    return BadRequest(BaseResponse.CreateFailure("One or more category IDs are invalid or inactive"));
+                if (await SlugBelongsToAnotherEntityAsync(createDto.Slug, 0))
+                    return Conflict(BaseResponse.CreateFailure("Slug already belongs to another entity"));
                 var isSlugUnique = await _productService.IsSlugUniqueAsync(createDto.Slug);
                 if (!isSlugUnique)
                 {

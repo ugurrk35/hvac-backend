@@ -33,9 +33,16 @@ namespace ECommerce.API.Controllers
             if (dto?.File == null || dto.File.Length == 0)
                 return BadRequest(BaseResponse.CreateFailure("Dosya gerekli"));
 
-            var image = await _imageService.UploadImageAsync(dto.File, dto.Title ?? "review-photo", dto.AltText, dto.Caption);
-            var result = image.ToDto();
-            return Ok(DataResponse<ImageDto>.CreateSuccess(result));
+            try
+            {
+                var image = await _imageService.UploadImageAsync(dto.File, dto.Title ?? "review-photo", dto.AltText, dto.Caption);
+                var result = image.ToDto();
+                return Ok(DataResponse<ImageDto>.CreateSuccess(result));
+            }
+            catch (ArgumentException)
+            {
+                return BadRequest(BaseResponse.CreateFailure("Invalid or unsupported image"));
+            }
         }
     }
 }

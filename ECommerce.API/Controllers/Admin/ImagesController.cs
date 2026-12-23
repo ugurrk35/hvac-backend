@@ -20,6 +20,7 @@ namespace ECommerce.API.Controllers.Admin
             _imageService = imageService;
         }
 
+        [RequestSizeLimit(6 * 1024 * 1024)]
         [HttpPost("upload")]
         public async Task<IActionResult> Upload([FromForm] ImageUploadDto dto)
         {
@@ -82,11 +83,18 @@ namespace ECommerce.API.Controllers.Admin
         [HttpPost("{id}/resize")]
         public async Task<IActionResult> Resize(int id, [FromQuery] int width, [FromQuery] int height)
         {
-            var image = await _imageService.ResizeImageAsync(id, width, height);
-            if (image == null)
-                return NotFound(BaseResponse.CreateFailure("Image not found or resize failed."));
-            var result = image.ToDto();
-            return Ok(DataResponse<ImageDto>.CreateSuccess(result));
+            try
+            {
+                var image = await _imageService.ResizeImageAsync(id, width, height);
+                if (image == null)
+                    return NotFound(BaseResponse.CreateFailure("Image not found or resize failed."));
+                var result = image.ToDto();
+                return Ok(DataResponse<ImageDto>.CreateSuccess(result));
+            }
+            catch (ArgumentException)
+            {
+                return BadRequest(BaseResponse.CreateFailure("Invalid or unsupported image dimensions/content"));
+            }
         }
 
         /// <summary>

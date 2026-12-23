@@ -37,6 +37,14 @@ namespace ECommerce.API.Controllers.Admin
         {
             if (string.IsNullOrWhiteSpace(slug) || entityId <= 0) return;
             var existing = await _db.DomainRoutes.FirstOrDefaultAsync(r => r.Slug == slug);
+            if (existing != null && (existing.EntityType != "category" || existing.EntityId != entityId))
+                return;
+            var oldRoutes = await _db.DomainRoutes.Where(r => r.EntityType == "category" && r.EntityId == entityId && r.Slug != slug && r.IsActive).ToListAsync();
+            foreach (var oldRoute in oldRoutes)
+            {
+                oldRoute.IsActive = false;
+                oldRoute.UpdatedAt = DateTime.UtcNow;
+            }
             if (existing == null)
             {
                 _db.DomainRoutes.Add(new ECommerce.Domain.Entity.DomainRoute
@@ -110,6 +118,10 @@ namespace ECommerce.API.Controllers.Admin
         public async Task<ActionResult<DataResponse<CategoryDto>>> Create(CategoryCreateDto dto)
         {
             var entity = dto.ToEntity();
+            entity.Slug = entity.Slug?.Trim() ?? string.Empty;
+            if (await _db.Products.AnyAsync(p => p.Slug == entity.Slug && !p.IsDeleted)
+                || await _db.DomainRoutes.AnyAsync(r => r.Slug == entity.Slug && (r.EntityType != "category" || r.EntityId != entity.Id)))
+                return Conflict(DataResponse<CategoryDto>.CreateFailure("Slug already belongs to another entity"));
             var validationErrors = await _categoryService.ValidateCategoryAsync(entity);
 
             if (validationErrors.Count > 0)
@@ -122,9 +134,17 @@ namespace ECommerce.API.Controllers.Admin
         }
 
         [HttpPut]
-        public async Task<ActionResult<DataResponse<CategoryDto>>> Update(int id, CategoryUpdateDto dto)
+        public async Task<ActionResult<DataResponse<CategoryDto>>> Update(int? id, CategoryUpdateDto dto)
         {
+            if (dto.Id <= 0 || (id.HasValue && id.Value != dto.Id))
+                return BadRequest(DataResponse<CategoryDto>.CreateFailure("Invalid category ID"));
+            if (await _categoryService.GetByIdWithProductsAsync(dto.Id) == null)
+                return NotFound(DataResponse<CategoryDto>.CreateFailure("Category not found"));
             var entity = dto.ToEntity();
+            entity.Slug = entity.Slug?.Trim() ?? string.Empty;
+            if (await _db.Products.AnyAsync(p => p.Slug == entity.Slug && !p.IsDeleted)
+                || await _db.DomainRoutes.AnyAsync(r => r.Slug == entity.Slug && (r.EntityType != "category" || r.EntityId != entity.Id)))
+                return Conflict(DataResponse<CategoryDto>.CreateFailure("Slug already belongs to another entity"));
             var validationErrors = await _categoryService.ValidateCategoryAsync(entity);
 
             if (validationErrors.Count > 0)

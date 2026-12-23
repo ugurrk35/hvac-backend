@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -26,7 +26,7 @@ namespace ECommerce.API.Helper
             var logger = services.GetService<ILogger<CacheResponseAttribute>>();
 
             // ✅ Sadece GET istekleri cachelenir
-            if (!HttpMethods.IsGet(http.Request.Method))
+            if (!HttpMethods.IsGet(http.Request.Method) || http.User.Identity?.IsAuthenticated == true || http.Request.Headers.ContainsKey("Authorization") || http.Request.Headers.ContainsKey("Cookie"))
             {
                 await next();
                 return;
@@ -46,18 +46,17 @@ namespace ECommerce.API.Helper
             var bypassHeader = http.Request.Headers["X-Bypass-Cache"].ToString()
                 .Equals("true", StringComparison.OrdinalIgnoreCase);
 
-            //if (noCacheHeader || bypassHeader)
-            //{
-            //    http.Response.Headers["X-Cache-Hit"] = "bypass";
-            //    logger?.LogInformation("Cache bypassed for {Path}", http.Request.Path);
-            //    await next();
-            //    return;
-            //}
+            if (noCacheHeader || bypassHeader || http.Request.Headers["Cache-Control"].ToString().Contains("no-store", StringComparison.OrdinalIgnoreCase))
+            {
+                http.Response.Headers["X-Cache-Hit"] = "bypass";
+                await next();
+                return;
+            }
 
             // 🔑 Cache key oluştur
             var path = http.Request.Path.ToString();
             var query = http.Request.QueryString.HasValue ? http.Request.QueryString.Value : string.Empty;
-            var key = RedisCacheKeys.ApiResponse(configuration, path, query);
+            var key = RedisCacheKeys.ApiResponse(configuration, path) + ":ok-json-v2:" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(query ?? string.Empty)));
 
             string? cachedJson = null;
             IDatabase? db = null;
@@ -75,7 +74,7 @@ namespace ECommerce.API.Helper
             }
             catch (Exception ex)
             {
-                logger?.LogError(ex, "Redis GET failed for key {CacheKey}", key);
+                logger?.LogWarning("Redis GET failed: {ErrorType}", ex.GetType().Name);
             }
 
             // ✅ Cache'de varsa direkt dön
@@ -97,17 +96,11 @@ namespace ECommerce.API.Helper
 
             try
             {
-                if (db != null && executed.Result is ObjectResult objectResult && objectResult.Value != null)
+                if (db != null && executed.Exception == null && executed.Result is ObjectResult objectResult && (objectResult.StatusCode ?? http.Response.StatusCode) == 200 && objectResult.Value != null && objectResult.Value is not string)
                 {
-                    var json = objectResult.Value is string s
-                        ? s
-                        : JsonConvert.SerializeObject(
-    objectResult.Value,
-    new JsonSerializerSettings
-    {
-        ContractResolver = new CamelCasePropertyNamesContractResolver(),
-        NullValueHandling = NullValueHandling.Ignore
-    });
+                    var options = services.GetService<Microsoft.Extensions.Options.IOptions<Microsoft.AspNetCore.Mvc.JsonOptions>>()?.Value.JsonSerializerOptions
+                        ?? new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
+                    var json = System.Text.Json.JsonSerializer.Serialize(objectResult.Value, objectResult.Value.GetType(), options);
 
                     await db.StringSetAsync(key, json, TimeSpan.FromSeconds(_ttlSeconds));
                     http.Response.Headers["X-Cache-Hit"] = "false";
@@ -115,7 +108,7 @@ namespace ECommerce.API.Helper
             }
             catch (Exception ex)
             {
-                logger?.LogError(ex, "Redis SET failed for key {CacheKey}", key);
+                logger?.LogWarning("Redis SET failed: {ErrorType}", ex.GetType().Name);
             }
         }
     }
