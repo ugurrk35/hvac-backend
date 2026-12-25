@@ -80,6 +80,7 @@ namespace ECommerce.Repository.Data
         public virtual DbSet<PaymentMethod> PaymentMethods { get; set; }
         public virtual DbSet<Product> Products { get; set; }
         public virtual DbSet<ProductBulkChangeAudit> ProductBulkChangeAudits { get; set; }
+        public virtual DbSet<ProductDocument> ProductDocuments { get; set; }
         public virtual DbSet<ProductRelated> ProductRelateds { get; set; }
 
         public virtual DbSet<ProductAttribute> ProductAttributes { get; set; }
@@ -149,6 +150,16 @@ namespace ECommerce.Repository.Data
 
             builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
             builder.Entity<ProductBulkChangeAudit>().Property(item => item.Id).ValueGeneratedNever();
+            builder.Entity<ProductDocument>(entity =>
+            {
+                entity.Property(x => x.Id).ValueGeneratedNever();
+                entity.Property(x => x.Title).HasMaxLength(200);
+                entity.Property(x => x.DocumentType).HasMaxLength(32);
+                entity.Property(x => x.LinkUrl).HasMaxLength(2048);
+                entity.Property(x => x.MimeType).HasMaxLength(64);
+                entity.HasIndex(x => new { x.ProductId, x.SortOrder });
+                entity.HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Cascade);
+            });
             builder.Entity<Session>()
     .HasOne(s => s.User)
     .WithMany(u => u.Sessions)

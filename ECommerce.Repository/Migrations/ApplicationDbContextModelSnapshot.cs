@@ -22,6 +22,21 @@ namespace ECommerce.Repository.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("ECommerce.Domain.Entity.ProductDocument", b =>
+                {
+                    b.Property<Guid>("Id").HasColumnType("uuid");
+                    b.Property<int>("ProductId").HasColumnType("integer");
+                    b.Property<string>("Title").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("DocumentType").IsRequired().HasMaxLength(32).HasColumnType("character varying(32)");
+                    b.Property<int>("SortOrder").HasColumnType("integer");
+                    b.Property<bool>("IsPublished").HasColumnType("boolean");
+                    b.Property<string>("LinkUrl").HasMaxLength(2048).HasColumnType("character varying(2048)");
+                    b.Property<string>("MimeType").HasMaxLength(64).HasColumnType("character varying(64)");
+                    b.Property<byte[]>("FileBytes").HasColumnType("bytea");
+                    b.HasKey("Id");
+                    b.HasIndex("ProductId", "SortOrder");
+                    b.ToTable("ProductDocuments");
+                });
             modelBuilder.Entity("ECommerce.Domain.Entity.ProductBulkChangeAudit", b =>
                 {
                     b.Property<Guid>("Id").HasColumnType("uuid");
@@ -4548,6 +4563,15 @@ namespace ECommerce.Repository.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("ECommerce.Domain.Entity.ProductDocument", b =>
+                {
+                    b.HasOne("ECommerce.Domain.Entity.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                    b.Navigation("Product");
+                });
             modelBuilder.Entity("ECommerce.Domain.Entity.ProductRelated", b =>
                 {
                     b.HasOne("ECommerce.Domain.Entity.Product", "Product")
