@@ -81,6 +81,7 @@ namespace ECommerce.Repository.Data
         public virtual DbSet<Product> Products { get; set; }
         public virtual DbSet<ProductBulkChangeAudit> ProductBulkChangeAudits { get; set; }
         public virtual DbSet<ProductDocument> ProductDocuments { get; set; }
+        public virtual DbSet<SiteBranding> SiteBrandings { get; set; }
         public virtual DbSet<ProductRelated> ProductRelateds { get; set; }
 
         public virtual DbSet<ProductAttribute> ProductAttributes { get; set; }
@@ -150,6 +151,12 @@ namespace ECommerce.Repository.Data
 
             builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
             builder.Entity<ProductBulkChangeAudit>().Property(item => item.Id).ValueGeneratedNever();
+            builder.Entity<SiteBranding>(entity =>
+            {
+                entity.Property(x => x.Id).ValueGeneratedNever();
+                entity.Property(x => x.Version).IsConcurrencyToken();
+                entity.Property(x => x.LogoPng).IsRequired();
+            });
             builder.Entity<ProductDocument>(entity =>
             {
                 entity.Property(x => x.Id).ValueGeneratedNever();

@@ -22,6 +22,15 @@ namespace ECommerce.Repository.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("ECommerce.Domain.Entity.SiteBranding", b =>
+                {
+                    b.Property<int>("Id").HasColumnType("integer");
+                    b.Property<Guid>("Version").IsConcurrencyToken().HasColumnType("uuid");
+                    b.Property<byte[]>("LogoPng").IsRequired().HasColumnType("bytea");
+                    b.HasKey("Id");
+                    b.ToTable("SiteBrandings");
+                });
+
             modelBuilder.Entity("ECommerce.Domain.Entity.ProductDocument", b =>
                 {
                     b.Property<Guid>("Id").HasColumnType("uuid");
