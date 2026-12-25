@@ -103,7 +103,15 @@ public sealed class StorefrontThemeTests
                     ValidateIssuerSigningKey=true, ValidateLifetime=true
                 });
             b.Services.AddAuthorization();
-            var app = b.Build(); app.UseAuthentication(); app.UseAuthorization(); app.MapControllers();
+            var app = b.Build();
+            // Only unrelated routes are synthetic; every theme request executes the real MVC, auth, EF and PG stack.
+            app.Use(async (context, next) => {
+                var path = context.Request.Path;
+                if (path.StartsWithSegments("/api/storefront-theme") || path.StartsWithSegments("/api/admin/storefront-theme"))
+                    await next();
+                else context.Response.StatusCode = 404;
+            });
+            app.UseAuthentication(); app.UseAuthorization(); app.MapControllers();
             await app.StartAsync(); return app;
         }
         HttpClient Client(WebApplication app, string? role = null)
@@ -169,6 +177,27 @@ public sealed class StorefrontThemeTests
             await Read<AdminStorefrontThemeDto>(await manager.PostAsJsonAsync(admin+"/publish",new ThemePublishRequest(persisted.Version,"custom")));
             var active = await Read<PublicStorefrontThemeDto>(await anon.GetAsync(pub));
             Assert.Equal("custom",active.Mode); Assert.Equal("#12345678",active.Colors[key]);
+            if (Environment.GetEnvironmentVariable("HVAC_THEME_CROSS_LAYER_ROOT") is { Length: > 0 } root)
+            {
+                var state = await Read<AdminStorefrontThemeDto>(await manager.GetAsync(admin));
+                var blank = await Read<AdminStorefrontThemeDto>(await manager.PutAsJsonAsync(admin+"/draft",new ThemeDraftRequest(state.Version,new())));
+                await Read<AdminStorefrontThemeDto>(await manager.PostAsJsonAsync(admin+"/publish",new ThemePublishRequest(blank.Version,"default")));
+                var node = Environment.GetEnvironmentVariable("HVAC_THEME_NODE") ?? "node";
+                var script = Path.Combine(root,"hvac-backend","ECommerce.Tests","Branding","theme-cross-layer.cjs");
+                var psi = new System.Diagnostics.ProcessStartInfo(node) { UseShellExecute=false, RedirectStandardOutput=true, RedirectStandardError=true, CreateNoWindow=true };
+                psi.ArgumentList.Add(script);
+                psi.Environment["HVAC_THEME_FIXTURE_ORIGIN"] = anon.BaseAddress!.GetLeftPart(UriPartial.Authority);
+                psi.Environment["HVAC_THEME_FIXTURE_JWT"] = Token("Admin");
+                using var process = System.Diagnostics.Process.Start(psi)!;
+                var stdout = process.StandardOutput.ReadToEndAsync(); var stderr = process.StandardError.ReadToEndAsync();
+                try { await process.WaitForExitAsync(new CancellationTokenSource(TimeSpan.FromMinutes(4)).Token); }
+                finally { if (!process.HasExited) process.Kill(entireProcessTree:true); }
+                var log = await stdout + "\n" + await stderr;
+                if (Environment.GetEnvironmentVariable("HVAC_THEME_CROSS_LAYER_LOG") is { Length: >0 } logPath)
+                    await File.WriteAllTextAsync(logPath,log);
+                Assert.True(process.ExitCode==0,log);
+                Assert.Contains("THEME_REAL_PG_KESTREL_NEXT_PROXY_SSR_EDGE_DRAFT_CUSTOM_DEFAULT_REPUBLISH_PASS",log);
+            }
             await restarted.StopAsync();
         }
     }
