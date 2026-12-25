@@ -1,0 +1,1826 @@
+[
+  {
+    "key": "theme-ink",
+    "label": "Ana metin",
+    "group": "Temel palet",
+    "defaultValue": "#193247"
+  },
+  {
+    "key": "theme-muted",
+    "label": "İkincil metin",
+    "group": "Temel palet",
+    "defaultValue": "#607482"
+  },
+  {
+    "key": "theme-canvas",
+    "label": "Sayfa arka planı",
+    "group": "Temel palet",
+    "defaultValue": "#F5F8FA"
+  },
+  {
+    "key": "theme-surface",
+    "label": "Yüzey",
+    "group": "Temel palet",
+    "defaultValue": "#FFFFFF"
+  },
+  {
+    "key": "theme-line",
+    "label": "Kenarlık",
+    "group": "Temel palet",
+    "defaultValue": "#E0E8ED"
+  },
+  {
+    "key": "theme-forest",
+    "label": "Ana yeşil",
+    "group": "Temel palet",
+    "defaultValue": "#174E3D"
+  },
+  {
+    "key": "theme-forest-deep",
+    "label": "Koyu yeşil",
+    "group": "Temel palet",
+    "defaultValue": "#103B2E"
+  },
+  {
+    "key": "theme-lime",
+    "label": "Vurgu",
+    "group": "Temel palet",
+    "defaultValue": "#D8E95D"
+  },
+  {
+    "key": "theme-orange",
+    "label": "Kampanya",
+    "group": "Temel palet",
+    "defaultValue": "#F37021"
+  },
+  {
+    "key": "theme-sky",
+    "label": "Açık mavi",
+    "group": "Temel palet",
+    "defaultValue": "#BFE6EE"
+  },
+  {
+    "key": "theme-blue",
+    "label": "Ana mavi",
+    "group": "Temel palet",
+    "defaultValue": "#174D78"
+  },
+  {
+    "key": "theme-blue-soft",
+    "label": "Mavi yüzey",
+    "group": "Temel palet",
+    "defaultValue": "#EEF6FC"
+  },
+  {
+    "key": "theme-cart-bg-ffffff",
+    "label": "Arka plan #FFFFFF · .cart-item",
+    "group": "Sepet",
+    "defaultValue": "#FFFFFF"
+  },
+  {
+    "key": "theme-cart-bg-e8f0e5",
+    "label": "Arka plan #E8F0E5 · .cart-image",
+    "group": "Sepet",
+    "defaultValue": "#E8F0E5"
+  },
+  {
+    "key": "theme-cart-border-ffffff",
+    "label": "Kenarlık #FFFFFF · .cart-image span",
+    "group": "Sepet",
+    "defaultValue": "#FFFFFF"
+  },
+  {
+    "key": "theme-cart-text-718278",
+    "label": "Metin #718278 · .cart-info p",
+    "group": "Sepet",
+    "defaultValue": "#718278"
+  },
+  {
+    "key": "theme-cart-text-a7523a",
+    "label": "Metin #A7523A · .remove-item",
+    "group": "Sepet",
+    "defaultValue": "#A7523A"
+  },
+  {
+    "key": "theme-cart-border-cbdccc",
+    "label": "Kenarlık #CBDCCC · .cart-summary",
+    "group": "Sepet",
+    "defaultValue": "#CBDCCC"
+  },
+  {
+    "key": "theme-cart-text-47655a",
+    "label": "Metin #47655A · .cart-campaign-summary",
+    "group": "Sepet",
+    "defaultValue": "#47655A"
+  },
+  {
+    "key": "theme-cart-bg-f1f8f5",
+    "label": "Arka plan #F1F8F5 · .cart-campaign-summary",
+    "group": "Sepet",
+    "defaultValue": "#F1F8F5"
+  },
+  {
+    "key": "theme-cart-border-c9dfd0",
+    "label": "Kenarlık #C9DFD0 · .campaign-summary",
+    "group": "Sepet",
+    "defaultValue": "#C9DFD0"
+  },
+  {
+    "key": "theme-cart-bg-f4faf6",
+    "label": "Arka plan #F4FAF6 · .campaign-summary",
+    "group": "Sepet",
+    "defaultValue": "#F4FAF6"
+  },
+  {
+    "key": "theme-cart-text-40584a",
+    "label": "Metin #40584A · .campaign-summary",
+    "group": "Sepet",
+    "defaultValue": "#40584A"
+  },
+  {
+    "key": "theme-cart-text-61756a",
+    "label": "Metin #61756A · .campaign-summary small",
+    "group": "Sepet",
+    "defaultValue": "#61756A"
+  },
+  {
+    "key": "theme-cart-text-1d7b4a",
+    "label": "Metin #1D7B4A · .campaign-summary em.plus",
+    "group": "Sepet",
+    "defaultValue": "#1D7B4A"
+  },
+  {
+    "key": "theme-checkout-bg-f5f8f3",
+    "label": "Arka plan #F5F8F3 · .checkout-product-details img",
+    "group": "Ödeme",
+    "defaultValue": "#F5F8F3"
+  },
+  {
+    "key": "theme-checkout-bg-e5efe1",
+    "label": "Arka plan #E5EFE1 · .checkout-hero",
+    "group": "Ödeme",
+    "defaultValue": "#E5EFE1"
+  },
+  {
+    "key": "theme-checkout-bg-ffffff",
+    "label": "Arka plan #FFFFFF · .checkout-form>section",
+    "group": "Ödeme",
+    "defaultValue": "#FFFFFF"
+  },
+  {
+    "key": "theme-checkout-text-40584a",
+    "label": "Metin #40584A · .checkout-field",
+    "group": "Ödeme",
+    "defaultValue": "#40584A"
+  },
+  {
+    "key": "theme-checkout-bg-f4f9f2",
+    "label": "Arka plan #F4F9F2 · .checkout-options label.selected",
+    "group": "Ödeme",
+    "defaultValue": "#F4F9F2"
+  },
+  {
+    "key": "theme-checkout-border-cbdccc",
+    "label": "Kenarlık #CBDCCC · .checkout-summary",
+    "group": "Ödeme",
+    "defaultValue": "#CBDCCC"
+  },
+  {
+    "key": "theme-checkout-text-a7523a",
+    "label": "Metin #A7523A · .checkout-error",
+    "group": "Ödeme",
+    "defaultValue": "#A7523A"
+  },
+  {
+    "key": "theme-checkout-bg-eaf2e7",
+    "label": "Arka plan #EAF2E7 · .order-success strong",
+    "group": "Ödeme",
+    "defaultValue": "#EAF2E7"
+  },
+  {
+    "key": "theme-checkout-bg-f4f7f3",
+    "label": "Arka plan #F4F7F3 (disabled) · .checkout-field select:disabled",
+    "group": "Ödeme",
+    "defaultValue": "#F4F7F3"
+  },
+  {
+    "key": "theme-general-shadow-1831251c",
+    "label": "Gölge #1831251C · :root",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#1831251C"
+  },
+  {
+    "key": "theme-navigation-text-d9eadb",
+    "label": "Metin #D9EADB · .announcement-bar",
+    "group": "Üst menü",
+    "defaultValue": "#D9EADB"
+  },
+  {
+    "key": "theme-navigation-bg-f6f7f3f5",
+    "label": "Arka plan #F6F7F3F5 · .site-header",
+    "group": "Üst menü",
+    "defaultValue": "#F6F7F3F5"
+  },
+  {
+    "key": "theme-navigation-border-174e3d1a",
+    "label": "Kenarlık #174E3D1A · .site-header",
+    "group": "Üst menü",
+    "defaultValue": "#174E3D1A"
+  },
+  {
+    "key": "theme-navigation-text-2698a9",
+    "label": "Metin #2698A9 · .brand-name small",
+    "group": "Üst menü",
+    "defaultValue": "#2698A9"
+  },
+  {
+    "key": "theme-button-bg-e8eee5",
+    "label": "Arka plan #E8EEE5 (hover) · .icon-button:hover",
+    "group": "Butonlar",
+    "defaultValue": "#E8EEE5"
+  },
+  {
+    "key": "theme-cart-text-ffffff",
+    "label": "Metin #FFFFFF · .cart-button",
+    "group": "Sepet",
+    "defaultValue": "#FFFFFF"
+  },
+  {
+    "key": "theme-general-bg-e8f3e6",
+    "label": "Arka plan #E8F3E6 · .hero-section",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#E8F3E6"
+  },
+  {
+    "key": "theme-general-bg-eff4e8",
+    "label": "Arka plan #EFF4E8 · .hero-section",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#EFF4E8"
+  },
+  {
+    "key": "theme-general-bg-d8eee7",
+    "label": "Arka plan #D8EEE7 · .hero-section",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#D8EEE7"
+  },
+  {
+    "key": "theme-general-text-35624d",
+    "label": "Metin #35624D · .eyebrow",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#35624D"
+  },
+  {
+    "key": "theme-button-text-ffffff",
+    "label": "Metin #FFFFFF · .button-primary",
+    "group": "Butonlar",
+    "defaultValue": "#FFFFFF"
+  },
+  {
+    "key": "theme-button-shadow-174e3d36",
+    "label": "Gölge #174E3D36 · .button-primary",
+    "group": "Butonlar",
+    "defaultValue": "#174E3D36"
+  },
+  {
+    "key": "theme-button-border-174e3d38",
+    "label": "Kenarlık #174E3D38 · .button-quiet",
+    "group": "Butonlar",
+    "defaultValue": "#174E3D38"
+  },
+  {
+    "key": "theme-general-text-486456",
+    "label": "Metin #486456 · .hero-points",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#486456"
+  },
+  {
+    "key": "theme-general-bg-72aa96",
+    "label": "Arka plan #72AA96 · .hero-visual",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#72AA96"
+  },
+  {
+    "key": "theme-general-bg-246450",
+    "label": "Arka plan #246450 · .hero-visual",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#246450"
+  },
+  {
+    "key": "theme-general-bg-c2d8ad",
+    "label": "Arka plan #C2D8AD · .hero-visual::after",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#C2D8AD"
+  },
+  {
+    "key": "theme-general-bg-f7e69a",
+    "label": "Arka plan #F7E69A · .sun-orb",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#F7E69A"
+  },
+  {
+    "key": "theme-general-bg-f3eee1",
+    "label": "Arka plan #F3EEE1 · .house-shape",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#F3EEE1"
+  },
+  {
+    "key": "theme-general-shadow-0c372a29",
+    "label": "Gölge #0C372A29 · .house-shape",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#0C372A29"
+  },
+  {
+    "key": "theme-general-border-e16e4d",
+    "label": "Kenarlık #E16E4D · .house-roof",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#E16E4D"
+  },
+  {
+    "key": "theme-general-border-e2c186",
+    "label": "Kenarlık #E2C186 · .house-window",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#E2C186"
+  },
+  {
+    "key": "theme-general-bg-9fc8cf",
+    "label": "Arka plan #9FC8CF · .house-window",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#9FC8CF"
+  },
+  {
+    "key": "theme-general-bg-a65c43",
+    "label": "Arka plan #A65C43 · .house-door",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#A65C43"
+  },
+  {
+    "key": "theme-general-border-e8eee9",
+    "label": "Kenarlık #E8EEE9 · .heat-pump",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#E8EEE9"
+  },
+  {
+    "key": "theme-general-text-e9f2ea",
+    "label": "Metin #E9F2EA · .heat-pump",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#E9F2EA"
+  },
+  {
+    "key": "theme-general-bg-2f5346",
+    "label": "Arka plan #2F5346 · .heat-pump",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#2F5346"
+  },
+  {
+    "key": "theme-general-shadow-0e31274d",
+    "label": "Gölge #0E31274D · .heat-pump",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#0E31274D"
+  },
+  {
+    "key": "theme-general-border-b9d384",
+    "label": "Kenarlık #B9D384 · .heat-pump::before",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#B9D384"
+  },
+  {
+    "key": "theme-general-border-ffffffa3",
+    "label": "Kenarlık #FFFFFFA3 · .temperature-chip",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#FFFFFFA3"
+  },
+  {
+    "key": "theme-general-bg-ffffffdb",
+    "label": "Arka plan #FFFFFFDB · .temperature-chip",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#FFFFFFDB"
+  },
+  {
+    "key": "theme-general-text-577162",
+    "label": "Metin #577162 · .temperature-chip span",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#577162"
+  },
+  {
+    "key": "theme-general-bg-9cd5ba",
+    "label": "Arka plan #9CD5BA · .solution-card.pump::after",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#9CD5BA"
+  },
+  {
+    "key": "theme-general-bg-afddec",
+    "label": "Arka plan #AFDDEC · .solution-card.air::after",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#AFDDEC"
+  },
+  {
+    "key": "theme-general-bg-f4c274",
+    "label": "Arka plan #F4C274 · .solution-card.heat::after",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#F4C274"
+  },
+  {
+    "key": "theme-general-bg-eaf2e6",
+    "label": "Arka plan #EAF2E6 · .solution-icon",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#EAF2E6"
+  },
+  {
+    "key": "theme-general-text-63756a",
+    "label": "Metin #63756A · .api-notice",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#63756A"
+  },
+  {
+    "key": "theme-product-bg-ebf0e7",
+    "label": "Arka plan #EBF0E7 · .product-image",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#EBF0E7"
+  },
+  {
+    "key": "theme-product-bg-cbe3d1",
+    "label": "Arka plan #CBE3D1 · .product-visual-0",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#CBE3D1"
+  },
+  {
+    "key": "theme-product-bg-8ab9a2",
+    "label": "Arka plan #8AB9A2 · .product-visual-0",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#8AB9A2"
+  },
+  {
+    "key": "theme-product-bg-e7dfca",
+    "label": "Arka plan #E7DFCA · .product-visual-1",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#E7DFCA"
+  },
+  {
+    "key": "theme-product-bg-c8b28f",
+    "label": "Arka plan #C8B28F · .product-visual-1",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#C8B28F"
+  },
+  {
+    "key": "theme-product-bg-cbe7ef",
+    "label": "Arka plan #CBE7EF · .product-visual-2",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#CBE7EF"
+  },
+  {
+    "key": "theme-product-bg-83bacc",
+    "label": "Arka plan #83BACC · .product-visual-2",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#83BACC"
+  },
+  {
+    "key": "theme-product-bg-e9d5c3",
+    "label": "Arka plan #E9D5C3 · .product-visual-3",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#E9D5C3"
+  },
+  {
+    "key": "theme-product-bg-c98c68",
+    "label": "Arka plan #C98C68 · .product-visual-3",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#C98C68"
+  },
+  {
+    "key": "theme-general-border-ffffffbf",
+    "label": "Kenarlık #FFFFFFBF · .equipment-mark",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#FFFFFFBF"
+  },
+  {
+    "key": "theme-general-text-184537c7",
+    "label": "Metin #184537C7 · .equipment-mark",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#184537C7"
+  },
+  {
+    "key": "theme-general-bg-ffffff4d",
+    "label": "Arka plan #FFFFFF4D · .equipment-mark",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#FFFFFF4D"
+  },
+  {
+    "key": "theme-general-shadow-143e3014",
+    "label": "Gölge #143E3014 · .equipment-mark",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#143E3014"
+  },
+  {
+    "key": "theme-product-text-1e563f",
+    "label": "Metin #1E563F · .product-badge",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#1E563F"
+  },
+  {
+    "key": "theme-product-bg-ffffffd1",
+    "label": "Arka plan #FFFFFFD1 · .product-badge",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#FFFFFFD1"
+  },
+  {
+    "key": "theme-product-text-6e8073",
+    "label": "Metin #6E8073 · .product-details p",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#6E8073"
+  },
+  {
+    "key": "theme-general-text-ffffff",
+    "label": "Metin #FFFFFF · .discovery-band",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#FFFFFF"
+  },
+  {
+    "key": "theme-general-text-dbe7c1",
+    "label": "Metin #DBE7C1 · .discovery-band .eyebrow",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#DBE7C1"
+  },
+  {
+    "key": "theme-general-text-c7d8ce",
+    "label": "Metin #C7D8CE · .discovery-band p:not(.eyebrow)",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#C7D8CE"
+  },
+  {
+    "key": "theme-general-border-ffffff29",
+    "label": "Kenarlık #FFFFFF29 · .discovery-steps li",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#FFFFFF29"
+  },
+  {
+    "key": "theme-general-text-b7d0c1",
+    "label": "Metin #B7D0C1 · .discovery-steps small",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#B7D0C1"
+  },
+  {
+    "key": "theme-content-bg-ffffff66",
+    "label": "Arka plan #FFFFFF66 · .benefit-grid article",
+    "group": "İçerik",
+    "defaultValue": "#FFFFFF66"
+  },
+  {
+    "key": "theme-general-bg-e5eee0",
+    "label": "Arka plan #E5EEE0 · .guide-section",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#E5EEE0"
+  },
+  {
+    "key": "theme-general-bg-ffffffa8",
+    "label": "Arka plan #FFFFFFA8 · .guide-list a",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#FFFFFFA8"
+  },
+  {
+    "key": "theme-general-bg-ffffff",
+    "label": "Arka plan #FFFFFF (hover) · .guide-list a:hover",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#FFFFFF"
+  },
+  {
+    "key": "theme-navigation-text-738077",
+    "label": "Metin #738077 · .breadcrumbs",
+    "group": "Üst menü",
+    "defaultValue": "#738077"
+  },
+  {
+    "key": "theme-product-bg-e2eee2",
+    "label": "Arka plan #E2EEE2 · .catalog-hero",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#E2EEE2"
+  },
+  {
+    "key": "theme-product-text-597065",
+    "label": "Metin #597065 · .catalog-hero p:not(.eyebrow)",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#597065"
+  },
+  {
+    "key": "theme-form-text-ffffff",
+    "label": "Metin #FFFFFF · .discount-label",
+    "group": "Formlar",
+    "defaultValue": "#FFFFFF"
+  },
+  {
+    "key": "theme-product-text-718278",
+    "label": "Metin #718278 · .catalog-details p",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#718278"
+  },
+  {
+    "key": "theme-general-bg-e6eee4",
+    "label": "Arka plan #E6EEE4 · .gallery-stage",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#E6EEE4"
+  },
+  {
+    "key": "theme-button-bg-ffffff",
+    "label": "Arka plan #FFFFFF · .gallery-stage > button",
+    "group": "Butonlar",
+    "defaultValue": "#FFFFFF"
+  },
+  {
+    "key": "theme-product-text-4e695a",
+    "label": "Metin #4E695A · .product-tags span",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#4E695A"
+  },
+  {
+    "key": "theme-product-bg-e6eee5",
+    "label": "Arka plan #E6EEE5 · .product-tags span",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#E6EEE5"
+  },
+  {
+    "key": "theme-general-border-cddccf",
+    "label": "Kenarlık #CDDCCF · .purchase-panel",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#CDDCCF"
+  },
+  {
+    "key": "theme-general-shadow-15453312",
+    "label": "Gölge #15453312 · .purchase-panel",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#15453312"
+  },
+  {
+    "key": "theme-product-text-8a948d",
+    "label": "Metin #8A948D · .purchase-price del",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#8A948D"
+  },
+  {
+    "key": "theme-product-bg-d57d3e",
+    "label": "Arka plan #D57D3E · .stock-note > span",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#D57D3E"
+  },
+  {
+    "key": "theme-product-bg-54a56e",
+    "label": "Arka plan #54A56E · .stock-note > span.is-available",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#54A56E"
+  },
+  {
+    "key": "theme-product-text-4e6256",
+    "label": "Metin #4E6256 · .product-description article > p",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#4E6256"
+  },
+  {
+    "key": "theme-product-bg-edf2ea",
+    "label": "Arka plan #EDF2EA · .product-description dl div",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#EDF2EA"
+  },
+  {
+    "key": "theme-product-bg-ffffff",
+    "label": "Arka plan #FFFFFF · .mobile-filter",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#FFFFFF"
+  },
+  {
+    "key": "theme-product-text-ffffff",
+    "label": "Metin #FFFFFF · .filter-submit",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#FFFFFF"
+  },
+  {
+    "key": "theme-general-bg-e2eee2",
+    "label": "Arka plan #E2EEE2 · .compare-hero",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#E2EEE2"
+  },
+  {
+    "key": "theme-general-border-b9cabc",
+    "label": "Kenarlık #B9CABC · .compare-empty",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#B9CABC"
+  },
+  {
+    "key": "theme-navigation-bg-edf3e9",
+    "label": "Arka plan #EDF3E9 · .brand-strip",
+    "group": "Üst menü",
+    "defaultValue": "#EDF3E9"
+  },
+  {
+    "key": "theme-navigation-border-d1e0d0",
+    "label": "Kenarlık #D1E0D0 · .brand-strip a",
+    "group": "Üst menü",
+    "defaultValue": "#D1E0D0"
+  },
+  {
+    "key": "theme-navigation-bg-ffffff",
+    "label": "Arka plan #FFFFFF · .brand-strip a",
+    "group": "Üst menü",
+    "defaultValue": "#FFFFFF"
+  },
+  {
+    "key": "theme-product-bg-edf3ea",
+    "label": "Arka plan #EDF3EA · .product-tech-summary li",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#EDF3EA"
+  },
+  {
+    "key": "theme-product-text-358554",
+    "label": "Metin #358554 · .catalog-stock",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#358554"
+  },
+  {
+    "key": "theme-product-text-a4573e",
+    "label": "Metin #A4573E · .catalog-stock.out",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#A4573E"
+  },
+  {
+    "key": "theme-general-text-51665a",
+    "label": "Metin #51665A · .package-explainer",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#51665A"
+  },
+  {
+    "key": "theme-general-bg-edf3ea",
+    "label": "Arka plan #EDF3EA · .package-explainer",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#EDF3EA"
+  },
+  {
+    "key": "theme-product-bg-e8f1e5",
+    "label": "Arka plan #E8F1E5 · .active-filters span",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#E8F1E5"
+  },
+  {
+    "key": "theme-product-text-6c4940",
+    "label": "Metin #6C4940 · .active-filters a",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#6C4940"
+  },
+  {
+    "key": "theme-product-bg-f5ece8",
+    "label": "Arka plan #F5ECE8 · .active-filters a",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#F5ECE8"
+  },
+  {
+    "key": "theme-product-border-b9cabc",
+    "label": "Kenarlık #B9CABC · .catalog-empty",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#B9CABC"
+  },
+  {
+    "key": "theme-product-bg-0f241a7a",
+    "label": "Arka plan #0F241A7A · .mobile-filter-dialog",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#0F241A7A"
+  },
+  {
+    "key": "theme-button-bg-edf3ea",
+    "label": "Arka plan #EDF3EA · .product-tab-list button.active",
+    "group": "Butonlar",
+    "defaultValue": "#EDF3EA"
+  },
+  {
+    "key": "theme-product-text-51665a",
+    "label": "Metin #51665A · .product-tab-content > p",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#51665A"
+  },
+  {
+    "key": "theme-general-shadow-143c2d3d",
+    "label": "Gölge #143C2D3D · .purchase-main",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#143C2D3D"
+  },
+  {
+    "key": "theme-general-border-d4e3d2",
+    "label": "Kenarlık #D4E3D2 · .page-state-spinner",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#D4E3D2"
+  },
+  {
+    "key": "theme-navigation-bg-0d23196e",
+    "label": "Arka plan #0D23196E · .nav-drawer-backdrop",
+    "group": "Üst menü",
+    "defaultValue": "#0D23196E"
+  },
+  {
+    "key": "theme-navigation-shadow-112b1f29",
+    "label": "Gölge #112B1F29 · .nav-drawer",
+    "group": "Üst menü",
+    "defaultValue": "#112B1F29"
+  },
+  {
+    "key": "theme-navigation-shadow-0f241a3d",
+    "label": "Gölge #0F241A3D · .search-panel",
+    "group": "Üst menü",
+    "defaultValue": "#0F241A3D"
+  },
+  {
+    "key": "theme-product-border-d8ded8",
+    "label": "Kenarlık #D8DED8 · .campaign-inline-options",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#D8DED8"
+  },
+  {
+    "key": "theme-form-text-214936",
+    "label": "Metin #214936 · .campaign-form-heading span",
+    "group": "Formlar",
+    "defaultValue": "#214936"
+  },
+  {
+    "key": "theme-form-text-718278",
+    "label": "Metin #718278 · .campaign-form-heading small",
+    "group": "Formlar",
+    "defaultValue": "#718278"
+  },
+  {
+    "key": "theme-product-text-1d3c2b",
+    "label": "Metin #1D3C2B · .campaign-choice-row",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#1D3C2B"
+  },
+  {
+    "key": "theme-form-border-9cd6a3",
+    "label": "Kenarlık #9CD6A3 · .campaign-inline-options select",
+    "group": "Formlar",
+    "defaultValue": "#9CD6A3"
+  },
+  {
+    "key": "theme-form-text-183b29",
+    "label": "Metin #183B29 · .campaign-inline-options select",
+    "group": "Formlar",
+    "defaultValue": "#183B29"
+  },
+  {
+    "key": "theme-form-bg-effaf0",
+    "label": "Arka plan #EFFAF0 · .campaign-inline-options select",
+    "group": "Formlar",
+    "defaultValue": "#EFFAF0"
+  },
+  {
+    "key": "theme-form-bg-ffffff",
+    "label": "Arka plan #FFFFFF · .campaign-inline-options input",
+    "group": "Formlar",
+    "defaultValue": "#FFFFFF"
+  },
+  {
+    "key": "theme-form-shadow-174e3d1a",
+    "label": "Gölge #174E3D1A (focus) · .campaign-inline-options select:focus",
+    "group": "Formlar",
+    "defaultValue": "#174E3D1A"
+  },
+  {
+    "key": "theme-product-border-e1e7e1",
+    "label": "Kenarlık #E1E7E1 · .campaign-extra-details",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#E1E7E1"
+  },
+  {
+    "key": "theme-product-text-496955",
+    "label": "Metin #496955 · .campaign-extra-details summary",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#496955"
+  },
+  {
+    "key": "theme-form-text-335443",
+    "label": "Metin #335443 · .campaign-extra-details label",
+    "group": "Formlar",
+    "defaultValue": "#335443"
+  },
+  {
+    "key": "theme-form-text-718378",
+    "label": "Metin #718378 · .campaign-extra-details label small",
+    "group": "Formlar",
+    "defaultValue": "#718378"
+  },
+  {
+    "key": "theme-product-text-1a583c",
+    "label": "Metin #1A583C · .campaign-price-breakdown",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#1A583C"
+  },
+  {
+    "key": "theme-product-bg-dbeedb",
+    "label": "Arka plan #DBEEDB · .campaign-price-breakdown",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#DBEEDB"
+  },
+  {
+    "key": "theme-content-text-075985",
+    "label": "Metin #075985 · .blog-content a[href]",
+    "group": "İçerik",
+    "defaultValue": "#075985"
+  },
+  {
+    "key": "theme-content-text-6b397a",
+    "label": "Metin #6B397A · .blog-content a[href]:visited",
+    "group": "İçerik",
+    "defaultValue": "#6B397A"
+  },
+  {
+    "key": "theme-content-text-0c4a6e",
+    "label": "Metin #0C4A6E (hover) · .blog-content a[href]:hover",
+    "group": "İçerik",
+    "defaultValue": "#0C4A6E"
+  },
+  {
+    "key": "theme-form-border-075985",
+    "label": "Kenarlık #075985 (focus) · .blog-content a[href]:focus-visible",
+    "group": "Formlar",
+    "defaultValue": "#075985"
+  },
+  {
+    "key": "theme-product-bg-174e3d",
+    "label": "Arka plan #174E3D · .product-video-section a",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#174E3D"
+  },
+  {
+    "key": "theme-navigation-bg-edf4f8",
+    "label": "Arka plan #EDF4F8 · .announcement-bar",
+    "group": "Üst menü",
+    "defaultValue": "#EDF4F8"
+  },
+  {
+    "key": "theme-navigation-border-8eb3cc",
+    "label": "Kenarlık #8EB3CC · .header-search",
+    "group": "Üst menü",
+    "defaultValue": "#8EB3CC"
+  },
+  {
+    "key": "theme-navigation-text-ffffff",
+    "label": "Metin #FFFFFF · .header-search svg",
+    "group": "Üst menü",
+    "defaultValue": "#FFFFFF"
+  },
+  {
+    "key": "theme-navigation-bg-f37021",
+    "label": "Arka plan #F37021 (hover) · .category-navigation a:hover",
+    "group": "Üst menü",
+    "defaultValue": "#F37021"
+  },
+  {
+    "key": "theme-navigation-shadow-692f0e47",
+    "label": "Gölge #692F0E47 (hover) · .category-navigation a:hover",
+    "group": "Üst menü",
+    "defaultValue": "#692F0E47"
+  },
+  {
+    "key": "theme-product-border-d5e6f1",
+    "label": "Kenarlık #D5E6F1 · .product-tags span",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#D5E6F1"
+  },
+  {
+    "key": "theme-button-shadow-173c5510",
+    "label": "Gölge #173C5510 · .purchase-options button",
+    "group": "Butonlar",
+    "defaultValue": "#173C5510"
+  },
+  {
+    "key": "theme-button-bg-f3fbf7",
+    "label": "Arka plan #F3FBF7 · .purchase-options button.selected",
+    "group": "Butonlar",
+    "defaultValue": "#F3FBF7"
+  },
+  {
+    "key": "theme-product-bg-f4faf7",
+    "label": "Arka plan #F4FAF7 · .product-visual-0",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#F4FAF7"
+  },
+  {
+    "key": "theme-product-bg-e4f1f9",
+    "label": "Arka plan #E4F1F9 · .product-visual-0",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#E4F1F9"
+  },
+  {
+    "key": "theme-general-bg-eef8f3",
+    "label": "Arka plan #EEF8F3 · .hero-section",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#EEF8F3"
+  },
+  {
+    "key": "theme-general-bg-edf5fc",
+    "label": "Arka plan #EDF5FC · .hero-section",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#EDF5FC"
+  },
+  {
+    "key": "theme-general-bg-bce4f5",
+    "label": "Arka plan #BCE4F5 · .sun-orb",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#BCE4F5"
+  },
+  {
+    "key": "theme-general-border-27749b",
+    "label": "Kenarlık #27749B · .house-roof",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#27749B"
+  },
+  {
+    "key": "theme-general-border-a7cbdc",
+    "label": "Kenarlık #A7CBDC · .house-window",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#A7CBDC"
+  },
+  {
+    "key": "theme-general-bg-176889",
+    "label": "Arka plan #176889 · .house-door",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#176889"
+  },
+  {
+    "key": "theme-general-bg-eaf4f7",
+    "label": "Arka plan #EAF4F7 · .house-shape",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#EAF4F7"
+  },
+  {
+    "key": "theme-general-bg-a7d8ec",
+    "label": "Arka plan #A7D8EC · .solution-card.heat::after",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#A7D8EC"
+  },
+  {
+    "key": "theme-form-text-185581",
+    "label": "Metin #185581 · .catalog-stock.out",
+    "group": "Formlar",
+    "defaultValue": "#185581"
+  },
+  {
+    "key": "theme-button-border-4b9fcc",
+    "label": "Kenarlık #4B9FCC (focus) · :where(button",
+    "group": "Butonlar",
+    "defaultValue": "#4B9FCC"
+  },
+  {
+    "key": "theme-navigation-shadow-174d781c",
+    "label": "Gölge #174D781C (hover) · .brand-logo-card:hover",
+    "group": "Üst menü",
+    "defaultValue": "#174D781C"
+  },
+  {
+    "key": "theme-general-border-d6e5ed",
+    "label": "Kenarlık #D6E5ED · .home-category-links a",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#D6E5ED"
+  },
+  {
+    "key": "theme-general-bg-fafffc",
+    "label": "Arka plan #FAFFFC · .home-category-links a",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#FAFFFC"
+  },
+  {
+    "key": "theme-general-text-516b79",
+    "label": "Metin #516B79 · .home-tech-list",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#516B79"
+  },
+  {
+    "key": "theme-general-text-537066",
+    "label": "Metin #537066 · .home-installation-note",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#537066"
+  },
+  {
+    "key": "theme-content-border-ffffff33",
+    "label": "Kenarlık #FFFFFF33 · .home-service-grid article",
+    "group": "İçerik",
+    "defaultValue": "#FFFFFF33"
+  },
+  {
+    "key": "theme-general-text-a8dbef",
+    "label": "Metin #A8DBEF · .home-service-grid svg",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#A8DBEF"
+  },
+  {
+    "key": "theme-general-text-d6e6ee",
+    "label": "Metin #D6E6EE · .home-service-grid p",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#D6E6EE"
+  },
+  {
+    "key": "theme-general-text-d2f0df",
+    "label": "Metin #D2F0DF · .home-service-grid a",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#D2F0DF"
+  },
+  {
+    "key": "theme-navigation-bg-eef7fc",
+    "label": "Arka plan #EEF7FC · .brand-page-hero",
+    "group": "Üst menü",
+    "defaultValue": "#EEF7FC"
+  },
+  {
+    "key": "theme-navigation-bg-eaf8f1",
+    "label": "Arka plan #EAF8F1 · .brand-page-hero",
+    "group": "Üst menü",
+    "defaultValue": "#EAF8F1"
+  },
+  {
+    "key": "theme-navigation-bg-f4f7f7",
+    "label": "Arka plan #F4F7F7 · .brand-logo-card",
+    "group": "Üst menü",
+    "defaultValue": "#F4F7F7"
+  },
+  {
+    "key": "theme-navigation-shadow-102b3f24",
+    "label": "Gölge #102B3F24 · .brand-logo-card",
+    "group": "Üst menü",
+    "defaultValue": "#102B3F24"
+  },
+  {
+    "key": "theme-button-bg-176b47",
+    "label": "Arka plan #176B47 (hover) · .product-card--home:hover .product-offer-cta",
+    "group": "Butonlar",
+    "defaultValue": "#176B47"
+  },
+  {
+    "key": "theme-product-text-677a85",
+    "label": "Metin #677A85 · .catalog-stock.unknown",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#677A85"
+  },
+  {
+    "key": "theme-product-border-c9e0d5",
+    "label": "Kenarlık #C9E0D5 · .campaign-inline-options",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#C9E0D5"
+  },
+  {
+    "key": "theme-product-bg-f1f8f5",
+    "label": "Arka plan #F1F8F5 · .campaign-inline-options",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#F1F8F5"
+  },
+  {
+    "key": "theme-form-text-174d78",
+    "label": "Metin #174D78 · .campaign-inline-options label",
+    "group": "Formlar",
+    "defaultValue": "#174D78"
+  },
+  {
+    "key": "theme-form-border-c9d9d2",
+    "label": "Kenarlık #C9D9D2 · .campaign-inline-options select",
+    "group": "Formlar",
+    "defaultValue": "#C9D9D2"
+  },
+  {
+    "key": "theme-form-text-183c50",
+    "label": "Metin #183C50 · .campaign-inline-options select",
+    "group": "Formlar",
+    "defaultValue": "#183C50"
+  },
+  {
+    "key": "theme-product-border-d4e5dd",
+    "label": "Kenarlık #D4E5DD · .campaign-inline-options .campaign-photo",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#D4E5DD"
+  },
+  {
+    "key": "theme-product-bg-fbfdfe",
+    "label": "Arka plan #FBFDFE · .product-reviews article",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#FBFDFE"
+  },
+  {
+    "key": "theme-product-text-c58b16",
+    "label": "Metin #C58B16 · .product-reviews article>div span",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#C58B16"
+  },
+  {
+    "key": "theme-product-text-526b7c",
+    "label": "Metin #526B7C · .product-reviews article p",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#526B7C"
+  },
+  {
+    "key": "theme-general-text-526b7c",
+    "label": "Metin #526B7C · .home-faq-list details p",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#526B7C"
+  },
+  {
+    "key": "theme-form-bg-f7fbfd",
+    "label": "Arka plan #F7FBFD (focus) · .home-faq-list details:focus-within",
+    "group": "Formlar",
+    "defaultValue": "#F7FBFD"
+  },
+  {
+    "key": "theme-form-border-4b9fcc",
+    "label": "Kenarlık #4B9FCC (focus) · .home-faq-list summary:focus-visible",
+    "group": "Formlar",
+    "defaultValue": "#4B9FCC"
+  },
+  {
+    "key": "theme-general-border-d7e5ec",
+    "label": "Kenarlık #D7E5EC · .category-directory-grid a",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#D7E5EC"
+  },
+  {
+    "key": "theme-general-shadow-174d781c",
+    "label": "Gölge #174D781C (hover) · .category-directory-grid a:hover",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#174D781C"
+  },
+  {
+    "key": "theme-content-text-516b7c",
+    "label": "Metin #516B7C · .guide-article section p",
+    "group": "İçerik",
+    "defaultValue": "#516B7C"
+  },
+  {
+    "key": "theme-product-border-d8e5ec",
+    "label": "Kenarlık #D8E5EC · .home-catalog-state",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#D8E5EC"
+  },
+  {
+    "key": "theme-product-bg-f7fbfd",
+    "label": "Arka plan #F7FBFD · .home-catalog-state",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#F7FBFD"
+  },
+  {
+    "key": "theme-product-border-d9e0e4",
+    "label": "Kenarlık #D9E0E4 · .catalog-product-card",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#D9E0E4"
+  },
+  {
+    "key": "theme-navigation-border-d7e0e6",
+    "label": "Kenarlık #D7E0E6 · .product-brand-lockup span",
+    "group": "Üst menü",
+    "defaultValue": "#D7E0E6"
+  },
+  {
+    "key": "theme-navigation-text-1d679c",
+    "label": "Metin #1D679C · .product-brand-lockup span",
+    "group": "Üst menü",
+    "defaultValue": "#1D679C"
+  },
+  {
+    "key": "theme-product-text-064273",
+    "label": "Metin #064273 · .catalog-details h3",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#064273"
+  },
+  {
+    "key": "theme-product-text-5b626a",
+    "label": "Metin #5B626A · .product-tech-summary li",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#5B626A"
+  },
+  {
+    "key": "theme-product-text-143f6e",
+    "label": "Metin #143F6E · .product-tech-summary li::before",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#143F6E"
+  },
+  {
+    "key": "theme-footer-text-dc6e70",
+    "label": "Metin #DC6E70 · .catalog-card-footer small",
+    "group": "Alt menü",
+    "defaultValue": "#DC6E70"
+  },
+  {
+    "key": "theme-footer-text-40568f",
+    "label": "Metin #40568F · .catalog-card-footer strong",
+    "group": "Alt menü",
+    "defaultValue": "#40568F"
+  },
+  {
+    "key": "theme-footer-bg-40568f",
+    "label": "Arka plan #40568F · .catalog-card-footer .product-offer-cta",
+    "group": "Alt menü",
+    "defaultValue": "#40568F"
+  },
+  {
+    "key": "theme-general-bg-00633f",
+    "label": "Arka plan #00633F · .hero-grid-image",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#00633F"
+  },
+  {
+    "key": "theme-general-shadow-043e2924",
+    "label": "Gölge #043E2924 · .hero-grid-image",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#043E2924"
+  },
+  {
+    "key": "theme-general-bg-00432e33",
+    "label": "Arka plan #00432E33 · .hero-grid-image::after",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#00432E33"
+  },
+  {
+    "key": "theme-general-bg-00432e0a",
+    "label": "Arka plan #00432E0A · .hero-grid-image::after",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#00432E0A"
+  },
+  {
+    "key": "theme-general-shadow-00190f47",
+    "label": "Gölge #00190F47 · .hero-copy-image h1",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#00190F47"
+  },
+  {
+    "key": "theme-general-text-eafff2",
+    "label": "Metin #EAFFF2 · .hero-copy-image .hero-summary",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#EAFFF2"
+  },
+  {
+    "key": "theme-button-bg-ef7d20",
+    "label": "Arka plan #EF7D20 · .hero-copy-image .button-primary",
+    "group": "Butonlar",
+    "defaultValue": "#EF7D20"
+  },
+  {
+    "key": "theme-button-border-ffffffb3",
+    "label": "Kenarlık #FFFFFFB3 · .hero-copy-image .button-quiet",
+    "group": "Butonlar",
+    "defaultValue": "#FFFFFFB3"
+  },
+  {
+    "key": "theme-button-bg-0000001f",
+    "label": "Arka plan #0000001F · .hero-copy-image .button-quiet",
+    "group": "Butonlar",
+    "defaultValue": "#0000001F"
+  },
+  {
+    "key": "theme-content-bg-ffffff",
+    "label": "Arka plan #FFFFFF · .blog-card",
+    "group": "İçerik",
+    "defaultValue": "#FFFFFF"
+  },
+  {
+    "key": "theme-content-bg-eaf2ef",
+    "label": "Arka plan #EAF2EF · .blog-card img",
+    "group": "İçerik",
+    "defaultValue": "#EAF2EF"
+  },
+  {
+    "key": "theme-content-text-526b7c",
+    "label": "Metin #526B7C · .blog-card p",
+    "group": "İçerik",
+    "defaultValue": "#526B7C"
+  },
+  {
+    "key": "theme-content-text-405969",
+    "label": "Metin #405969 · .blog-article-intro",
+    "group": "İçerik",
+    "defaultValue": "#405969"
+  },
+  {
+    "key": "theme-content-text-354b58",
+    "label": "Metin #354B58 · .blog-content",
+    "group": "İçerik",
+    "defaultValue": "#354B58"
+  },
+  {
+    "key": "theme-navigation-text-126477",
+    "label": "Metin #126477 · .brand-name small",
+    "group": "Üst menü",
+    "defaultValue": "#126477"
+  },
+  {
+    "key": "theme-general-text-405764",
+    "label": "Metin #405764 · .home-category-links small",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#405764"
+  },
+  {
+    "key": "theme-footer-text-a33c42",
+    "label": "Metin #A33C42 · .catalog-card-footer small",
+    "group": "Alt menü",
+    "defaultValue": "#A33C42"
+  },
+  {
+    "key": "theme-footer-text-405968",
+    "label": "Metin #405968 · .guide-copy>p:not(.eyebrow)",
+    "group": "Alt menü",
+    "defaultValue": "#405968"
+  },
+  {
+    "key": "theme-footer-text-174d78",
+    "label": "Metin #174D78 · .footer-bottom span",
+    "group": "Alt menü",
+    "defaultValue": "#174D78"
+  },
+  {
+    "key": "theme-general-text-405968",
+    "label": "Metin #405968 · .payment-marks>small",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#405968"
+  },
+  {
+    "key": "theme-general-border-bdcad5",
+    "label": "Kenarlık #BDCAD5 · .payment-marks b",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#BDCAD5"
+  },
+  {
+    "key": "theme-general-shadow-13324714",
+    "label": "Gölge #13324714 · .payment-marks b",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#13324714"
+  },
+  {
+    "key": "theme-general-bg-0b61ab",
+    "label": "Arka plan #0B61AB · .payment-marks .maestro i:first-child",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#0B61AB"
+  },
+  {
+    "key": "theme-general-bg-e71b3d",
+    "label": "Arka plan #E71B3D · .payment-marks .maestro i:nth-child(2)",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#E71B3D"
+  },
+  {
+    "key": "theme-general-text-27518a",
+    "label": "Metin #27518A · .payment-marks .maestro em",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#27518A"
+  },
+  {
+    "key": "theme-general-text-1e8990",
+    "label": "Metin #1E8990 · .payment-marks .troy",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#1E8990"
+  },
+  {
+    "key": "theme-general-text-374f62",
+    "label": "Metin #374F62 · .payment-marks .secure",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#374F62"
+  },
+  {
+    "key": "theme-general-text-6994b3",
+    "label": "Metin #6994B3 · .payment-marks .secure em",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#6994B3"
+  },
+  {
+    "key": "theme-general-text-354b58",
+    "label": "Metin #354B58 · .cms-page>div",
+    "group": "Sayfa ve kartlar",
+    "defaultValue": "#354B58"
+  },
+  {
+    "key": "theme-footer-bg-ffffff",
+    "label": "Arka plan #FFFFFF · .site-footer",
+    "group": "Alt menü",
+    "defaultValue": "#FFFFFF"
+  },
+  {
+    "key": "theme-footer-bg-eff4f8",
+    "label": "Arka plan #EFF4F8 · .footer-assurance-band",
+    "group": "Alt menü",
+    "defaultValue": "#EFF4F8"
+  },
+  {
+    "key": "theme-footer-border-dce6ed",
+    "label": "Kenarlık #DCE6ED · .footer-assurance-band",
+    "group": "Alt menü",
+    "defaultValue": "#DCE6ED"
+  },
+  {
+    "key": "theme-footer-border-dce5eb",
+    "label": "Kenarlık #DCE5EB · .footer-assurance-item",
+    "group": "Alt menü",
+    "defaultValue": "#DCE5EB"
+  },
+  {
+    "key": "theme-footer-shadow-1332470a",
+    "label": "Gölge #1332470A · .footer-assurance-item",
+    "group": "Alt menü",
+    "defaultValue": "#1332470A"
+  },
+  {
+    "key": "theme-footer-text-607482",
+    "label": "Metin #607482 · .footer-assurance-item p",
+    "group": "Alt menü",
+    "defaultValue": "#607482"
+  },
+  {
+    "key": "theme-footer-text-536b7d",
+    "label": "Metin #536B7D · .footer-brand p",
+    "group": "Alt menü",
+    "defaultValue": "#536B7D"
+  },
+  {
+    "key": "theme-footer-text-ffffff",
+    "label": "Metin #FFFFFF · .footer-social a",
+    "group": "Alt menü",
+    "defaultValue": "#FFFFFF"
+  },
+  {
+    "key": "theme-footer-border-2c70aa",
+    "label": "Kenarlık #2C70AA · .footer-column h2",
+    "group": "Alt menü",
+    "defaultValue": "#2C70AA"
+  },
+  {
+    "key": "theme-footer-text-2d7db5",
+    "label": "Metin #2D7DB5 · .footer-bottom span svg",
+    "group": "Alt menü",
+    "defaultValue": "#2D7DB5"
+  },
+  {
+    "key": "theme-account-border-dbe7df",
+    "label": "Kenarlık #DBE7DF · .account-page",
+    "group": "Hesabım",
+    "defaultValue": "#DBE7DF"
+  },
+  {
+    "key": "theme-account-bg-ffffff",
+    "label": "Arka plan #FFFFFF · .account-page",
+    "group": "Hesabım",
+    "defaultValue": "#FFFFFF"
+  },
+  {
+    "key": "theme-account-shadow-0f3b2d1a",
+    "label": "Gölge #0F3B2D1A · .account-page",
+    "group": "Hesabım",
+    "defaultValue": "#0F3B2D1A"
+  },
+  {
+    "key": "theme-account-bg-114634",
+    "label": "Arka plan #114634 · .account-promo",
+    "group": "Hesabım",
+    "defaultValue": "#114634"
+  },
+  {
+    "key": "theme-account-bg-1a7051",
+    "label": "Arka plan #1A7051 · .account-promo",
+    "group": "Hesabım",
+    "defaultValue": "#1A7051"
+  },
+  {
+    "key": "theme-account-text-ffffff",
+    "label": "Metin #FFFFFF · .account-promo",
+    "group": "Hesabım",
+    "defaultValue": "#FFFFFF"
+  },
+  {
+    "key": "theme-account-text-c4ebd5",
+    "label": "Metin #C4EBD5 · .account-promo .eyebrow",
+    "group": "Hesabım",
+    "defaultValue": "#C4EBD5"
+  },
+  {
+    "key": "theme-account-bg-f37021",
+    "label": "Arka plan #F37021 · .account-promo .eyebrow span",
+    "group": "Hesabım",
+    "defaultValue": "#F37021"
+  },
+  {
+    "key": "theme-account-text-d8eee2",
+    "label": "Metin #D8EEE2 · .account-promo p:not(.eyebrow)",
+    "group": "Hesabım",
+    "defaultValue": "#D8EEE2"
+  },
+  {
+    "key": "theme-account-bg-ffffff24",
+    "label": "Arka plan #FFFFFF24 · .account-promo-icon",
+    "group": "Hesabım",
+    "defaultValue": "#FFFFFF24"
+  },
+  {
+    "key": "theme-account-text-e4f4ea",
+    "label": "Metin #E4F4EA · .account-promo li",
+    "group": "Hesabım",
+    "defaultValue": "#E4F4EA"
+  },
+  {
+    "key": "theme-account-text-f9b278",
+    "label": "Metin #F9B278 · .account-promo li svg",
+    "group": "Hesabım",
+    "defaultValue": "#F9B278"
+  },
+  {
+    "key": "theme-account-bg-edf7f1",
+    "label": "Arka plan #EDF7F1 · .account-user-icon",
+    "group": "Hesabım",
+    "defaultValue": "#EDF7F1"
+  },
+  {
+    "key": "theme-account-text-697f73",
+    "label": "Metin #697F73 · .account-auth-heading p",
+    "group": "Hesabım",
+    "defaultValue": "#697F73"
+  },
+  {
+    "key": "theme-account-bg-f0f5f2",
+    "label": "Arka plan #F0F5F2 · .account-tabs",
+    "group": "Hesabım",
+    "defaultValue": "#F0F5F2"
+  },
+  {
+    "key": "theme-button-text-63796d",
+    "label": "Metin #63796D · .account-tabs button",
+    "group": "Butonlar",
+    "defaultValue": "#63796D"
+  },
+  {
+    "key": "theme-button-shadow-103b2e1a",
+    "label": "Gölge #103B2E1A · .account-tabs button.active",
+    "group": "Butonlar",
+    "defaultValue": "#103B2E1A"
+  },
+  {
+    "key": "theme-form-text-234639",
+    "label": "Metin #234639 · .account-auth-form label",
+    "group": "Formlar",
+    "defaultValue": "#234639"
+  },
+  {
+    "key": "theme-form-text-718579",
+    "label": "Metin #718579 · .account-auth-form label small",
+    "group": "Formlar",
+    "defaultValue": "#718579"
+  },
+  {
+    "key": "theme-form-border-cbdcd2",
+    "label": "Kenarlık #CBDCD2 · .account-auth-form input",
+    "group": "Formlar",
+    "defaultValue": "#CBDCD2"
+  },
+  {
+    "key": "theme-form-text-183c2d",
+    "label": "Metin #183C2D · .account-auth-form input",
+    "group": "Formlar",
+    "defaultValue": "#183C2D"
+  },
+  {
+    "key": "theme-form-border-168969",
+    "label": "Kenarlık #168969 (focus) · .account-auth-form input:focus",
+    "group": "Formlar",
+    "defaultValue": "#168969"
+  },
+  {
+    "key": "theme-form-shadow-16896921",
+    "label": "Gölge #16896921 (focus) · .account-auth-form input:focus",
+    "group": "Formlar",
+    "defaultValue": "#16896921"
+  },
+  {
+    "key": "theme-account-border-f0b3af",
+    "label": "Kenarlık #F0B3AF · .account-error",
+    "group": "Hesabım",
+    "defaultValue": "#F0B3AF"
+  },
+  {
+    "key": "theme-account-bg-fff2f1",
+    "label": "Arka plan #FFF2F1 · .account-error",
+    "group": "Hesabım",
+    "defaultValue": "#FFF2F1"
+  },
+  {
+    "key": "theme-account-text-a63a35",
+    "label": "Metin #A63A35 · .account-error",
+    "group": "Hesabım",
+    "defaultValue": "#A63A35"
+  },
+  {
+    "key": "theme-account-border-b9e4c9",
+    "label": "Kenarlık #B9E4C9 · .account-notice",
+    "group": "Hesabım",
+    "defaultValue": "#B9E4C9"
+  },
+  {
+    "key": "theme-account-bg-edf9f0",
+    "label": "Arka plan #EDF9F0 · .account-notice",
+    "group": "Hesabım",
+    "defaultValue": "#EDF9F0"
+  },
+  {
+    "key": "theme-account-text-1d7141",
+    "label": "Metin #1D7141 · .account-notice",
+    "group": "Hesabım",
+    "defaultValue": "#1D7141"
+  },
+  {
+    "key": "theme-content-border-d9e5dd",
+    "label": "Kenarlık #D9E5DD · .account-dashboard-grid article",
+    "group": "İçerik",
+    "defaultValue": "#D9E5DD"
+  },
+  {
+    "key": "theme-account-border-e5eee8",
+    "label": "Kenarlık #E5EEE8 · .account-table th",
+    "group": "Hesabım",
+    "defaultValue": "#E5EEE8"
+  },
+  {
+    "key": "theme-account-border-dce8df",
+    "label": "Kenarlık #DCE8DF · .account-address",
+    "group": "Hesabım",
+    "defaultValue": "#DCE8DF"
+  },
+  {
+    "key": "theme-account-text-63796d",
+    "label": "Metin #63796D · .account-address span",
+    "group": "Hesabım",
+    "defaultValue": "#63796D"
+  },
+  {
+    "key": "theme-button-text-b7433e",
+    "label": "Metin #B7433E · .account-address button",
+    "group": "Butonlar",
+    "defaultValue": "#B7433E"
+  },
+  {
+    "key": "theme-form-text-527061",
+    "label": "Metin #527061 · .account-address-form label",
+    "group": "Formlar",
+    "defaultValue": "#527061"
+  },
+  {
+    "key": "theme-account-text-9e3734",
+    "label": "Metin #9E3734 · .account-logout",
+    "group": "Hesabım",
+    "defaultValue": "#9E3734"
+  },
+  {
+    "key": "theme-form-text-496052",
+    "label": "Metin #496052 · .variant-selectors label",
+    "group": "Formlar",
+    "defaultValue": "#496052"
+  },
+  {
+    "key": "theme-product-text-a7523a",
+    "label": "Metin #A7523A · .purchase-error",
+    "group": "Ürün ve katalog",
+    "defaultValue": "#A7523A"
+  },
+  {
+    "key": "theme-favorite-border-d3d9d7",
+    "label": "Kenarlık #D3D9D7 · .toggle",
+    "group": "Favoriler",
+    "defaultValue": "#D3D9D7"
+  },
+  {
+    "key": "theme-favorite-bg-ffffff",
+    "label": "Arka plan #FFFFFF · .toggle",
+    "group": "Favoriler",
+    "defaultValue": "#FFFFFF"
+  },
+  {
+    "key": "theme-favorite-text-283e37",
+    "label": "Metin #283E37 · .toggle",
+    "group": "Favoriler",
+    "defaultValue": "#283E37"
+  },
+  {
+    "key": "theme-favorite-text-a52347",
+    "label": "Metin #A52347 (hover) · .toggle:hover",
+    "group": "Favoriler",
+    "defaultValue": "#A52347"
+  },
+  {
+    "key": "theme-favorite-border-a52347",
+    "label": "Kenarlık #A52347 (hover) · .toggle:hover",
+    "group": "Favoriler",
+    "defaultValue": "#A52347"
+  },
+  {
+    "key": "theme-favorite-border-216f9e",
+    "label": "Kenarlık #216F9E (focus) · .toggle:focus-visible",
+    "group": "Favoriler",
+    "defaultValue": "#216F9E"
+  },
+  {
+    "key": "theme-button-bg-08783c",
+    "label": "Arka plan #08783C · .cta",
+    "group": "Butonlar",
+    "defaultValue": "#08783C"
+  },
+  {
+    "key": "theme-button-bg-056332",
+    "label": "Arka plan #056332 (hover) · .cta:hover",
+    "group": "Butonlar",
+    "defaultValue": "#056332"
+  },
+  {
+    "key": "theme-button-border-173c55",
+    "label": "Kenarlık #173C55 (focus) · .cta:focus-visible",
+    "group": "Butonlar",
+    "defaultValue": "#173C55"
+  }
+]

@@ -22,6 +22,19 @@ namespace ECommerce.Repository.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("ECommerce.Domain.Entity.StorefrontTheme", b =>
+                {
+                    b.Property<int>("Id").HasColumnType("integer");
+                    b.Property<Guid>("Version").IsConcurrencyToken().HasColumnType("uuid");
+                    b.Property<Guid?>("PublishedVersion").HasColumnType("uuid");
+                    b.Property<string>("ActiveMode").IsRequired().HasColumnType("text");
+                    b.Property<string>("DraftColors").IsRequired().HasColumnType("jsonb");
+                    b.Property<string>("PublishedColors").IsRequired().HasColumnType("jsonb");
+                    b.Property<DateTime?>("PublishedAt").HasColumnType("timestamp with time zone");
+                    b.HasKey("Id");
+                    b.ToTable("StorefrontThemes");
+                });
+
             modelBuilder.Entity("ECommerce.Domain.Entity.SiteBranding", b =>
                 {
                     b.Property<int>("Id").HasColumnType("integer");
