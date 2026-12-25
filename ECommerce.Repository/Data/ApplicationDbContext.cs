@@ -1,4 +1,4 @@
-﻿using ECommerce.Domain.Entity;
+using ECommerce.Domain.Entity;
 using ECommerce.Domain.Interfaces;
 using equals.Domain.Interfaces;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -79,6 +79,7 @@ namespace ECommerce.Repository.Data
         public virtual DbSet<WebVitalMetric> WebVitalMetrics { get; set; }
         public virtual DbSet<PaymentMethod> PaymentMethods { get; set; }
         public virtual DbSet<Product> Products { get; set; }
+        public virtual DbSet<ProductBulkChangeAudit> ProductBulkChangeAudits { get; set; }
         public virtual DbSet<ProductRelated> ProductRelateds { get; set; }
 
         public virtual DbSet<ProductAttribute> ProductAttributes { get; set; }
@@ -147,6 +148,7 @@ namespace ECommerce.Repository.Data
             base.OnModelCreating(builder);
 
             builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+            builder.Entity<ProductBulkChangeAudit>().Property(item => item.Id).ValueGeneratedNever();
             builder.Entity<Session>()
     .HasOne(s => s.User)
     .WithMany(u => u.Sessions)

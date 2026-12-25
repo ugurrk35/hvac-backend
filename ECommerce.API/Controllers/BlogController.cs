@@ -73,6 +73,7 @@ namespace ECommerce.API.Controllers
         //// -------------------- BlogPost --------------------
 
         [HttpGet("posts/paged")]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public async Task<IActionResult> GetPagedPosts([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, [FromQuery] int? categoryId = null, [FromQuery] int? tagId = null)
         {
             var response = await _blogPostService.GetPagedPostsAsync(pageNumber, pageSize, categoryId, tagId);
@@ -80,6 +81,7 @@ namespace ECommerce.API.Controllers
         }
 
         [HttpGet("posts/{slug}")]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public async Task<IActionResult> GetPostBySlug(string slug)
         {
             var post = await _blogPostService.GetPostBySlugAsync(slug);
@@ -100,7 +102,7 @@ namespace ECommerce.API.Controllers
                 Views = post.Views,
                 BlogCategoryId = post.BlogCategoryId,
                 BlogCategoryName = post.BlogCategory?.Name,
-                Images = post.BlogPostImages?.Select(i => i.Image.Url).ToList() ?? new List<string>(),
+                Images = post.BlogPostImages?.OrderBy(i => i.SortOrder).ThenBy(i => i.Id).Select(i => i.Image.Url).ToList() ?? new List<string>(),
                 Tags = post.BlogPostTags?.Select(t => t.BlogTag.Name).ToList() ?? new List<string>(),
                 Comments = post.Comments?.Where(c => c.IsApproved && c.IsActive).Select(c => new BlogCommentDto
                 {
@@ -123,9 +125,27 @@ namespace ECommerce.API.Controllers
         }
 
         [HttpGet("posts/{slug}/products")]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public async Task<IActionResult> GetLinkedProducts(string slug)
         {
-            var products = await _db.BlogPostProducts.AsNoTracking().Where(x => x.BlogPost.Slug == slug && x.BlogPost.IsPublished && x.Product.IsPublished && !x.Product.IsDeleted).OrderBy(x => x.SortOrder).Select(x => new { id = x.Product.Id, name = x.Product.Name, slug = x.Product.Slug, price = x.Product.DiscountPrice ?? x.Product.BasePrice }).ToListAsync();
+            var products = await _db.BlogPostProducts.AsNoTracking()
+                .Where(x => x.BlogPost.Slug == slug && x.BlogPost.IsPublished && x.BlogPost.IsActive && !x.BlogPost.IsDeleted
+                    && x.Product.IsPublished && !x.Product.IsDeleted)
+                .OrderBy(x => x.SortOrder).ThenBy(x => x.ProductId).Take(24)
+                .Select(x => new
+                {
+                    id = x.Product.Id, name = x.Product.Name, slug = x.Product.Slug,
+                    price = x.Product.DiscountPrice ?? x.Product.BasePrice,
+                    basePrice = x.Product.BasePrice, discountPrice = x.Product.DiscountPrice,
+                    shortDescription = x.Product.ShortDescription, brand = x.Product.Brand,
+                    brandLogoUrl = x.Product.BrandLogoUrl, categoryId = x.Product.CategoryId,
+                    categoryName = x.Product.Category.Name, quantity = x.Product.Quantity,
+                    inStock = x.Product.Quantity > 0 || x.Product.ProductAttributeCombination.Any(c => !c.IsDeleted && c.Quantity > 0),
+                    mainImageUrl = x.Product.ProductImages
+                        .Where(i => !i.IsDeleted && !i.Image.IsDeleted && i.Image.Url != null && i.Image.Url != "")
+                        .OrderBy(i => i.SortOrder).ThenBy(i => i.Id).Select(i => i.Image.Url).FirstOrDefault(),
+                    cardHighlightsJson = x.Product.CardHighlightsJson
+                }).ToListAsync();
             return Ok(DataResponse<object>.CreateSuccess(products));
         }
 

@@ -1,4 +1,4 @@
-﻿using ECommerce.Domain.Entity;
+using ECommerce.Domain.Entity;
 using ECommerce.Domain.Interfaces;
 using ECommerce.Repository.Repo.Blog;
 using ECommerce.Service.Abstract;
@@ -59,7 +59,7 @@ namespace ECommerce.Service.Concrete
                 Views = post.Views,
                 BlogCategoryId = post.BlogCategoryId,
                 BlogCategoryName = post.BlogCategory?.Name,
-                Images = post.BlogPostImages.Select(i => i.Image.Url).ToList(),
+                Images = post.BlogPostImages.OrderBy(i => i.SortOrder).ThenBy(i => i.Id).Select(i => i.Image.Url).ToList(),
                 Tags = post.BlogPostTags.Select(t => t.BlogTag.Name).ToList(),
                 Comments = post.Comments.Select(c => new BlogCommentDto
                 {
@@ -151,7 +151,7 @@ namespace ECommerce.Service.Concrete
         : new List<BlogPostTag>(),
 
 
-                BlogPostImages = dto.ImageIds.Select(imgId => new BlogPostImage { ImageId = imgId, SortOrder = 0  ,}).ToList()
+                BlogPostImages = (dto.ImageIds ?? []).Distinct().Select((imgId, index) => new BlogPostImage { ImageId = imgId, SortOrder = index }).ToList()
             };
 
             var addedPost = await _repository.AddAsync(post);
@@ -163,6 +163,26 @@ namespace ECommerce.Service.Concrete
         {
             var post = await _unitOfWork.BlogPostRepository.GetPostWithDetailsAsync(id);
             if (post == null) throw new Exception("Blog post not found");
+
+            if (dto.ReplaceImages && (dto.ImageIds == null || dto.ImageIds.Count > 50 || dto.ImageIds.Any(x => x <= 0) || dto.ImageIds.Distinct().Count() != dto.ImageIds.Count))
+                throw new ArgumentException("Invalid or missing image IDs.");
+            if (dto.ReplaceTags && (dto.TagIds == null || dto.TagIds.Count > 100 || dto.TagIds.Any(x => x <= 0) || dto.TagIds.Distinct().Count() != dto.TagIds.Count))
+                throw new ArgumentException("Invalid or missing tag IDs.");
+            if (dto.ReplaceImages)
+            {
+                var ids = dto.ImageIds!.ToArray();
+                var retained = post.BlogPostImages.Select(x => x.ImageId).ToHashSet();
+                var added = ids.Where(x => !retained.Contains(x)).ToArray();
+                if (added.Length > 0 && await _unitOfWork.ImageRepository.Query().CountAsync(x => added.Contains(x.Id) && !x.IsDeleted) != added.Length)
+                    throw new ArgumentException("An image is missing or deleted.");
+            }
+            if (dto.ReplaceTags)
+            {
+                var retained = post.BlogPostTags.Select(x => x.BlogTagId).ToHashSet();
+                var added = dto.TagIds!.Where(x => !retained.Contains(x)).ToArray();
+                if (added.Length > 0 && await _unitOfWork.BlogTagRepository.Query().CountAsync(x => added.Contains(x.Id) && !x.IsDeleted) != added.Length)
+                    throw new ArgumentException("A tag is missing or deleted.");
+            }
 
             post.Title = dto.Title;
             post.Slug = dto.Slug.ToLower();
@@ -179,16 +199,28 @@ namespace ECommerce.Service.Concrete
             post.OgImageUrl = dto.OgImageUrl;
             post.CanonicalUrl = dto.CanonicalUrl;
 
-            // Tag ilişkileri
-            post.BlogPostTags.Clear();
-            foreach (var tagId in dto.TagIds)
-                post.BlogPostTags.Add(new BlogPostTag { BlogPostId = post.Id, BlogTagId = tagId });
-
-            // Image ilişkileri
-            post.BlogPostImages.Clear();
-            foreach (var imgId in dto.ImageIds)
-                post.BlogPostImages.Add(new BlogPostImage { BlogPostId = post.Id, ImageId = imgId, SortOrder = 0 });
-
+            if (dto.ReplaceTags)
+            {
+                var desired = dto.TagIds!.ToHashSet();
+                foreach (var row in post.BlogPostTags.Where(x => !desired.Contains(x.BlogTagId)).ToArray())
+                    post.BlogPostTags.Remove(row);
+                var retained = post.BlogPostTags.Select(x => x.BlogTagId).ToHashSet();
+                foreach (var tagId in desired.Where(x => !retained.Contains(x)))
+                    post.BlogPostTags.Add(new BlogPostTag { BlogPostId = post.Id, BlogTagId = tagId });
+            }
+            if (dto.ReplaceImages)
+            {
+                var desired = dto.ImageIds!.ToArray();
+                foreach (var row in post.BlogPostImages.Where(x => !desired.Contains(x.ImageId)).ToArray())
+                    post.BlogPostImages.Remove(row);
+                for (var index = 0; index < desired.Length; index++)
+                {
+                    var row = post.BlogPostImages.FirstOrDefault(x => x.ImageId == desired[index]);
+                    if (row == null)
+                        post.BlogPostImages.Add(new BlogPostImage { BlogPostId = post.Id, ImageId = desired[index], SortOrder = index });
+                    else row.SortOrder = index;
+                }
+            }
             await _repository.UpdateAsync(post);
             await _unitOfWork.CompleteAsync();
             return post;
@@ -201,7 +233,7 @@ namespace ECommerce.Service.Concrete
                 .Include(p => p.BlogPostTags).ThenInclude(t => t.BlogTag)
                 .Include(p => p.BlogPostImages).ThenInclude(i => i.Image)
                 .Include(p => p.Comments)
-                .FirstOrDefaultAsync(p => p.Slug == slug && p.IsActive && !p.IsDeleted);
+                .FirstOrDefaultAsync(p => p.Slug == slug && p.IsPublished && p.IsActive && !p.IsDeleted);
             if (post != null) post.Content = ContentSanitizer.Sanitize(post.Content ?? string.Empty);
             return post;
         }
@@ -264,9 +296,9 @@ namespace ECommerce.Service.Concrete
                 Views = post.Views,
                 BlogCategoryId = post.BlogCategoryId,
                 BlogCategoryName = post.BlogCategory?.Name,
-                Images = post.BlogPostImages.Select(i => new BlogPostImageDto
+                Images = post.BlogPostImages.OrderBy(i => i.SortOrder).ThenBy(i => i.Id).Select(i => new BlogPostImageDto
                 {
-                    Id = i.Id,
+                    Id = i.Id, ImageId = i.ImageId, SortOrder = i.SortOrder,
                     Url = i.Image.Url
                 }).ToList(),
                 Tags = post.BlogPostTags.Select(t => new BlogPostTagDto

@@ -742,69 +742,35 @@ namespace ECommerce.API.Controllers.Admin
         /// Applies a price and/or exact stock quantity to every product matching the supplied filters.
         /// This operation is intentionally capped to prevent accidental catalog-wide updates.
         /// </summary>
+        [HttpPost("bulk-update-by-filter/preview")]
+        public async Task<ActionResult<BaseResponse>> PreviewBulkUpdateByFilter([FromBody] BulkUpdateProductsByFilterDto request)
+            => await HandleBulkUpdateAsync(request, false);
+
         [HttpPatch("bulk-update-by-filter")]
-        [ProducesResponseType(typeof(BaseResponse), (int)HttpStatusCode.OK)]
         public async Task<ActionResult<BaseResponse>> BulkUpdateByFilter([FromBody] BulkUpdateProductsByFilterDto request)
+            => await HandleBulkUpdateAsync(request, true);
+
+        private async Task<ActionResult<BaseResponse>> HandleBulkUpdateAsync(BulkUpdateProductsByFilterDto request, bool apply)
         {
-            if (!ModelState.IsValid)
-            {
-                var errors = ModelState.Values.SelectMany(value => value.Errors).Select(error => error.ErrorMessage).ToList();
-                return BadRequest(BaseResponse.CreateFailure("Geçersiz veri", errors));
-            }
-
-            if (!request.BasePrice.HasValue && !request.Quantity.HasValue)
-                return BadRequest(BaseResponse.CreateFailure("Fiyat veya stok miktarından en az biri girilmelidir."));
-
-            request.Filter ??= new ProductFilterDto();
-            request.Filter.PageNumber = 1;
-            request.Filter.PageSize = 501;
-
+            if (!ModelState.IsValid || request == null)
+                return BadRequest(BaseResponse.CreateFailure("Geçersiz veri."));
+            var actor = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? User.FindFirst("sub")?.Value;
+            if (string.IsNullOrWhiteSpace(actor)) return Unauthorized();
             try
             {
-                var (products, totalCount) = await _productService.GetPagedProductsAsync(request.Filter);
-                if (totalCount == 0)
-                    return NotFound(BaseResponse.CreateFailure("Bu filtrelerle eşleşen ürün bulunamadı."));
-                if (totalCount > 500)
-                    return BadRequest(BaseResponse.CreateFailure("Tek seferde en fazla 500 ürün güncellenebilir. Filtreleri daraltın."));
-
-                var productIds = products.Select(product => product.Id).ToList();
-                var combinationsByProductId = request.BasePrice.HasValue
-                    ? (await _db.ProductAttributeCombinations
-                        .Where(combination => productIds.Contains(combination.ProductId) && combination.IsActive && !combination.IsDeleted && combination.Price > 0)
-                        .ToListAsync())
-                        .GroupBy(combination => combination.ProductId)
-                        .ToDictionary(group => group.Key, group => group.ToList())
-                    : new Dictionary<int, List<ProductAttributeCombination>>();
-
-                foreach (var product in products)
-                {
-                    if (request.BasePrice.HasValue)
-                    {
-                        var priceDifference = request.BasePrice.Value - product.BasePrice;
-                        product.BasePrice = request.BasePrice.Value;
-                        product.DiscountPrice = null;
-
-                        // Variant prices override the product price in the storefront.
-                        // Preserve each variant's existing price difference while moving it
-                        // together with the new base price.
-                        if (combinationsByProductId.TryGetValue(product.Id, out var combinations))
-                            foreach (var combination in combinations)
-                                combination.Price += priceDifference;
-                    }
-
-                    if (request.Quantity.HasValue)
-                        product.Quantity = request.Quantity.Value;
-
-                    product.LastModifiedAt = DateTime.UtcNow;
-                }
-
-                await _db.SaveChangesAsync();
-                return Ok(BaseResponse.CreateSuccess($"{totalCount} ürün güncellendi."));
+                var service = new ECommerce.Service.Concrete.BulkProductChangeService(_db, _productService);
+                var result = await service.RunAsync(request, actor, apply, HttpContext.RequestAborted);
+                if (result.Status != 200) return StatusCode(result.Status, BaseResponse.CreateFailure(result.Message));
+                if (result.Preview != null)
+                    return Ok(DataResponse<BulkProductPreviewDto>.CreateSuccess(result.Preview, result.Message));
+                _logger.LogInformation("Filtered bulk change committed: AuditId={AuditId}, Actor={Actor}, Count={Count}", result.AuditId, actor, request.ExpectedCount);
+                await InvalidatePublicProductCachesAsync();
+                return Ok(BaseResponse.CreateSuccess(result.Message));
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Filtreye göre toplu ürün güncelleme sırasında hata oluştu");
-                return StatusCode(500, BaseResponse.CreateFailure("Ürünler güncellenirken bir hata oluştu."));
+                _logger.LogError(ex, "Filtreye göre toplu ürün işlemi başarısız oldu.");
+                return StatusCode(500, BaseResponse.CreateFailure("Toplu işlem tamamlanamadı."));
             }
         }
 

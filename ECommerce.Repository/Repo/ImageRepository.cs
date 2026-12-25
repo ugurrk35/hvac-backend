@@ -1,4 +1,4 @@
-﻿using ECommerce.Domain.Entity;
+using ECommerce.Domain.Entity;
 using ECommerce.Domain.Interfaces;
 using ECommerce.Repository.Data;
 using Microsoft.EntityFrameworkCore;
@@ -68,12 +68,25 @@ namespace ECommerce.Repository.Repo
                 .SumAsync(i => (long)i.SizeInBytes);
         }
 
+        private IQueryable<Image> ReferencedImages() =>
+            _dbContext.Images.Where(i => i.ProductImages.Any() ||
+                i.BlogPostImage.Any() || i.SeoFriendlyImage.Any() ||
+                _dbContext.CmsPages.Any(page => !page.IsDeleted &&
+                    (page.ContentHtml.Contains("src=\"" + i.Url + "\"") ||
+                     page.ContentHtml.Contains("src='" + i.Url + "'") ||
+                     (i.Url.StartsWith("/uploads/images/") &&
+                        (page.ContentHtml.Contains("src=\"https://api.kombiklimaburada.com" + i.Url + "\"") ||
+                         page.ContentHtml.Contains("src='https://api.kombiklimaburada.com" + i.Url + "'") ||
+                         page.ContentHtml.Contains("src=\"/api" + i.Url + "\"") ||
+                         page.ContentHtml.Contains("src='/api" + i.Url + "'") ||
+                         page.ContentHtml.Contains("src=\"https://api.kombiklimaburada.com/api" + i.Url + "\"") ||
+                         page.ContentHtml.Contains("src='https://api.kombiklimaburada.com/api" + i.Url + "'"))))));
+
         public async Task<IEnumerable<Image>> GetUnusedImagesAsync()
         {
+            var referenced = ReferencedImages();
             return await _dbContext.Images
-                .Where(i => !i.ProductImages.Any() &&
-                           !i.BlogPostImage.Any() &&
-                           !i.SeoFriendlyImage.Any())
+                .Where(i => !referenced.Any(item => item.Id == i.Id))
                 .OrderBy(i => i.UploadedAt)
                 .ToListAsync();
         }
@@ -87,13 +100,6 @@ namespace ECommerce.Repository.Repo
                 .ToListAsync();
         }
 
-        public async Task<bool> IsImageInUseAsync(int imageId)
-        {
-            return await _dbContext.Images
-                .AnyAsync(i => i.Id == imageId &&
-                              (i.ProductImages.Any() ||
-                               i.BlogPostImage.Any() ||
-                               i.SeoFriendlyImage.Any()));
-        }
+        public Task<bool> IsImageInUseAsync(int imageId) => ReferencedImages().AnyAsync(i => i.Id == imageId);
     }
 }

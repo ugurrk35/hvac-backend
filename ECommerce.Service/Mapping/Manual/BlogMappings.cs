@@ -35,9 +35,9 @@ public static class BlogMappings
         Views = source.Views,
         BlogCategoryId = source.BlogCategoryId,
         BlogCategoryName = source.BlogCategory?.Name,
-        Images = source.BlogPostImages?.Select(image => new BlogPostImageDto
+        Images = source.BlogPostImages?.OrderBy(image => image.SortOrder).ThenBy(image => image.Id).Select(image => new BlogPostImageDto
         {
-            Id = image.Id,
+            Id = image.Id, ImageId = image.ImageId, SortOrder = image.SortOrder,
             Url = image.Image?.Url
         }).ToList() ?? new(),
         Tags = source.BlogPostTags?.Where(tag => tag.BlogTag != null).Select(tag => new BlogPostTagDto

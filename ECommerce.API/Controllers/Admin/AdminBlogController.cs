@@ -70,11 +70,11 @@ namespace ECommerce.API.Controllers.Admin
         [HttpGet("blogposts/{id}")]
         public async Task<IActionResult> GetPostDetail(int id)
         {
-            var post = await _blogPostService.GetPostDetailAsync(id);
+            var post = await _blogPostService.GetPostForEditAsync(id);
             if (post == null)
-                return NotFound(DataResponse<BlogPostDetailDto>.CreateFailure("Blog yazısı bulunamadı"));
+                return NotFound(DataResponse<BlogPostEditDto>.CreateFailure("Blog yazısı bulunamadı"));
 
-            return Ok(DataResponse<BlogPostDetailDto>.CreateSuccess(post));
+            return Ok(DataResponse<BlogPostEditDto>.CreateSuccess(post));
         }
 
         [HttpGet("posts/{id:int}/products")]
@@ -97,7 +97,9 @@ namespace ECommerce.API.Controllers.Admin
         [HttpPut("posts/{id}")]
         public async Task<IActionResult> UpdatePost(int id, [FromBody] BlogPostCreateDto dto)
         {
-            var post = await _blogPostService.UpdatePostAsync(id, dto);
+            BlogPost post;
+            try { post = await _blogPostService.UpdatePostAsync(id, dto); }
+            catch (ArgumentException ex) { return BadRequest(DataResponse<BlogPostEditDto>.CreateFailure(ex.Message)); }
             var postDto = post.ToEditDto();
 
             return Ok(DataResponse<BlogPostEditDto>.CreateSuccess(postDto, "blog başarıyla güncellendi"));

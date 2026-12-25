@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -16,8 +16,11 @@ namespace ECommerce.Service.Dtos.BlogDtos
         public DateTime PublishDate { get; set; }
         public bool IsPublished { get; set; }
         public bool IsFeatured { get; set; }
-        public ICollection<int> TagIds { get; set; } = new List<int>();
-        public ICollection<int> ImageIds { get; set; } = new List<int>();
+        public ICollection<int>? TagIds { get; set; }
+        public ICollection<int>? ImageIds { get; set; }
+        // Update only: old clients sent empty arrays on every save. Explicit intent is required.
+        public bool ReplaceImages { get; set; }
+        public bool ReplaceTags { get; set; }
 
         // SEO
         public string MetaTitle { get; set; }

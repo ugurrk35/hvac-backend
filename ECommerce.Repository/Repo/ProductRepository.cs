@@ -211,13 +211,14 @@ namespace ECommerce.Repository.Repo
 
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
-                var pattern = $"%{searchTerm.Trim()}%";
+                var term = searchTerm.Trim().Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
+                var pattern = $"%{term}%";
                 query = query.Where(product =>
-                    EF.Functions.ILike(product.Name, pattern) ||
-                    EF.Functions.ILike(product.SKU, pattern) ||
-                    EF.Functions.ILike(product.Slug, pattern) ||
-                    EF.Functions.ILike(product.ShortDescription, pattern) ||
-                    EF.Functions.ILike(product.Description, pattern));
+                    EF.Functions.ILike(product.Name, pattern, "\\") ||
+                    EF.Functions.ILike(product.SKU, pattern, "\\") ||
+                    EF.Functions.ILike(product.Slug, pattern, "\\") ||
+                    EF.Functions.ILike(product.ShortDescription, pattern, "\\") ||
+                    EF.Functions.ILike(product.Description, pattern, "\\"));
             }
 
             return await query

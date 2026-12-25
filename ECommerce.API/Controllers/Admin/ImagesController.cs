@@ -108,6 +108,8 @@ namespace ECommerce.API.Controllers.Admin
                 var image = await _imageService.GetByIdAsync(id);
                 if (image == null)
                     return NotFound(BaseResponse.CreateFailure("Görsel bulunamadı"));
+                if (await _imageService.IsImageInUseAsync(id))
+                    return Conflict(BaseResponse.CreateFailure("Gorsel kullanildigi icin silinemez."));
                 await _imageService.DeleteAsync(image);
                 return Ok(BaseResponse.CreateSuccess("Görsel başarıyla silindi"));
             }

@@ -32,6 +32,7 @@ namespace ECommerce.API.Controllers
         }
 
         [HttpGet("api/pages/{slug}")]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         [AllowAnonymous]
         public async Task<IActionResult> GetBySlug(string slug)
         {
@@ -43,7 +44,7 @@ namespace ECommerce.API.Controllers
                 {
                     Title = page.Title,
                     Slug = page.Slug,
-                    ContentHtml = page.ContentHtml,
+                    ContentHtml = ECommerce.API.Helper.CmsContentSanitizer.Sanitize(page.ContentHtml),
                     MetaTitle = page.MetaTitle,
                     MetaDescription = page.MetaDescription,
                     CanonicalUrl = page.CanonicalUrl

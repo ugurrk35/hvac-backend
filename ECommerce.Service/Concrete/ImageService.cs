@@ -43,6 +43,8 @@ namespace ECommerce.Service.Concrete
         {
             try
             {
+                if (await _imageRepository.IsImageInUseAsync(entity.Id))
+                    throw new InvalidOperationException("Gorsel kullanildigi icin silinemez.");
                 // Fiziksel dosyayı sil
                 var filePath = Path.Combine(_uploadPath, Path.GetFileName(entity.Url));
                 if (File.Exists(filePath))

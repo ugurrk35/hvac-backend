@@ -1,4 +1,4 @@
-﻿using ECommerce.Domain.Entity;
+using ECommerce.Domain.Entity;
 using ECommerce.Domain.Interfaces;
 using ECommerce.Repository.Data;
 using Microsoft.EntityFrameworkCore;
@@ -43,7 +43,7 @@ namespace ECommerce.Repository.Repo.Blog
                     PublishDate = p.PublishDate,
                     Views = p.Views,
                     OgImageUrl = p.BlogPostImages
-                        .OrderBy(image => image.SortOrder)
+                        .OrderBy(image => image.SortOrder).ThenBy(image => image.Id)
                         .Select(image => image.Image.Url)
                         .FirstOrDefault() ?? p.OgImageUrl,
 

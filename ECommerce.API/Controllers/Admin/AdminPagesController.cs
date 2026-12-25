@@ -2,7 +2,7 @@ using ECommerce.Domain.Entity;
 using ECommerce.Repository.Data;
 using ECommerce.Service.Response;
 using equals.Domain.Interfaces;
-using Ganss.Xss;
+using ECommerce.API.Helper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -17,7 +17,7 @@ namespace ECommerce.API.Controllers.Admin
     [Authorize(Roles = "Admin")]
     public class AdminPagesController : ControllerBase
     {
-        private static readonly HtmlSanitizer ContentSanitizer = CreateContentSanitizer();
+
         private readonly ApplicationDbContext _db;
         private readonly ICurrentUserService _currentUser;
 
@@ -64,21 +64,6 @@ namespace ECommerce.API.Controllers.Admin
             public string? CanonicalUrl { get; set; }
         }
 
-        private static HtmlSanitizer CreateContentSanitizer()
-        {
-            var sanitizer = new HtmlSanitizer();
-            sanitizer.AllowedTags.Clear();
-            sanitizer.AllowedTags.UnionWith([
-                "a", "b", "blockquote", "br", "code", "details", "div", "em", "h1", "h2", "h3", "h4",
-                "hr", "i", "li", "ol", "p", "pre", "span", "strong", "summary", "u", "ul"
-            ]);
-            sanitizer.AllowedAttributes.Clear();
-            sanitizer.AllowedAttributes.UnionWith(["href", "target", "rel"]);
-            sanitizer.AllowedSchemes.Clear();
-            sanitizer.AllowedSchemes.UnionWith(["http", "https", "mailto"]);
-            return sanitizer;
-        }
-
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] UpsertPageDto dto)
         {
@@ -88,7 +73,7 @@ namespace ECommerce.API.Controllers.Admin
             {
                 Title = dto.Title.Trim(),
                 Slug = dto.Slug.Trim(),
-                ContentHtml = ContentSanitizer.Sanitize(dto.ContentHtml ?? string.Empty),
+                ContentHtml = CmsContentSanitizer.Sanitize(dto.ContentHtml),
                 IsPublished = dto.IsPublished,
                 MetaTitle = dto.MetaTitle,
                 MetaDescription = dto.MetaDescription,
@@ -115,7 +100,7 @@ namespace ECommerce.API.Controllers.Admin
             }
             page.Title = dto.Title.Trim();
             page.Slug = dto.Slug.Trim();
-            page.ContentHtml = ContentSanitizer.Sanitize(dto.ContentHtml ?? string.Empty);
+            page.ContentHtml = CmsContentSanitizer.Sanitize(dto.ContentHtml);
             page.IsPublished = dto.IsPublished;
             page.MetaTitle = dto.MetaTitle;
             page.MetaDescription = dto.MetaDescription;
