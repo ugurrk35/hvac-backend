@@ -1,4 +1,4 @@
-﻿using ECommerce.Service.Dtos.ProductTagDtos;
+using ECommerce.Service.Dtos.ProductTagDtos;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,6 +18,8 @@ namespace ECommerce.Service.Dtos.ProductDtos
         public string TechnicalDetails { get; set; }
         public string DeliveryInstallationDetails { get; set; }
         public string DocumentsDetails { get; set; }
+        [System.Text.Json.Serialization.JsonPropertyName("youtubeVideoId")]
+        public string? YouTubeVideoId { get; set; }
         public decimal BasePrice { get; set; }
         public decimal? DiscountPrice { get; set; }
         public decimal? CampaignStartingPrice { get; set; }

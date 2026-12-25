@@ -6,6 +6,7 @@ using ECommerce.Service.Response;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace ECommerce.API.Controllers;
 
@@ -69,8 +70,9 @@ public class AccountController : ControllerBase
     public async Task<IActionResult> GetFavorites()
     {
         var userId = CurrentUserId(); if (!userId.HasValue) return Unauthorized();
-        var items = await _db.CustomerFavorites.AsNoTracking().Where(item => item.UserId == userId && !item.IsDeleted && item.Product!.IsPublished && !item.Product.IsDeleted)
-            .OrderByDescending(item => item.CreatedAt).Select(item => new FavoriteResponse(item.ProductId, item.Product!.Name, item.Product.Slug, item.Product.DiscountPrice ?? item.Product.BasePrice, item.Product.ProductImages.OrderBy(image => image.SortOrder).Select(image => image.Image.Url).FirstOrDefault())).ToListAsync();
+        Response.Headers.CacheControl = "private, no-store";
+        var items = await _db.CustomerFavorites.AsNoTracking().Where(item => item.UserId == userId && !item.IsDeleted && item.Product!.IsActive && item.Product.IsPublished && !item.Product.IsDeleted)
+            .OrderByDescending(item => item.CreatedAt).Select(item => new FavoriteResponse(item.ProductId, item.Product!.Name, item.Product.Slug, item.Product.DiscountPrice ?? item.Product.BasePrice, item.Product.ProductImages.OrderBy(image => image.SortOrder).Select(image => image.Image.Url).FirstOrDefault(), item.Product.Quantity > 0)).ToListAsync();
         return Ok(DataResponse<List<FavoriteResponse>>.CreateSuccess(items));
     }
 
@@ -110,11 +112,18 @@ public class AccountController : ControllerBase
     public async Task<IActionResult> AddFavorite(int productId)
     {
         var userId = CurrentUserId(); if (!userId.HasValue) return Unauthorized();
-        if (!await _db.Products.AnyAsync(product => product.Id == productId && product.IsPublished && !product.IsDeleted)) return NotFound(BaseResponse.CreateFailure("Ürün bulunamadı."));
+        if (!await _db.Products.AnyAsync(product => product.Id == productId && product.IsActive && product.IsPublished && !product.IsDeleted)) return NotFound(BaseResponse.CreateFailure("Ürün bulunamadı."));
         var item = await _db.CustomerFavorites.FirstOrDefaultAsync(value => value.UserId == userId && value.ProductId == productId);
         if (item == null) _db.CustomerFavorites.Add(new CustomerFavorite { UserId = userId.Value, ProductId = productId });
         else { item.IsDeleted = false; item.IsActive = true; }
-        await _db.SaveChangesAsync();
+        try { await _db.SaveChangesAsync(); }
+        catch (DbUpdateException ex) when (item == null && ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "IX_CustomerFavorites_UserId_ProductId" })
+        {
+            _db.ChangeTracker.Clear();
+            // Another simultaneous request inserted the same user's favorite. Reactivate it if needed.
+            await _db.CustomerFavorites.Where(value => value.UserId == userId && value.ProductId == productId)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(value => value.IsDeleted, false).SetProperty(value => value.IsActive, true));
+        }
         return Ok(BaseResponse.CreateSuccess("Ürün favorilere eklendi."));
     }
 
@@ -138,7 +147,7 @@ public class AccountController : ControllerBase
     {
         var userId = CurrentUserId(); if (!userId.HasValue) return Unauthorized();
         var item = await _db.CustomerFavorites.FirstOrDefaultAsync(value => value.UserId == userId && value.ProductId == productId && !value.IsDeleted);
-        if (item == null) return NotFound(BaseResponse.CreateFailure("Favori bulunamadı."));
+        if (item == null) return Ok(BaseResponse.CreateSuccess("Ürün favorilerden çıkarıldı."));
         item.IsDeleted = true; await _db.SaveChangesAsync();
         return Ok(BaseResponse.CreateSuccess("Ürün favorilerden çıkarıldı."));
     }
@@ -156,6 +165,6 @@ public record AddressResponse(int Id, string Title, string RecipientName, string
     public static AddressResponse From(CustomerAddress item) => new(item.Id, item.Title, item.RecipientName, item.Phone, item.Country, item.City, item.District, item.Neighborhood, item.AddressLine, item.PostalCode, item.IsDefault);
     public static readonly System.Linq.Expressions.Expression<Func<CustomerAddress, AddressResponse>> FromEntity = item => new AddressResponse(item.Id, item.Title, item.RecipientName, item.Phone, item.Country, item.City, item.District, item.Neighborhood, item.AddressLine, item.PostalCode, item.IsDefault);
 }
-public record FavoriteResponse(int ProductId, string Name, string Slug, decimal Price, string? ImageUrl);
+public record FavoriteResponse(int ProductId, string Name, string Slug, decimal Price, string? ImageUrl, bool InStock);
 public record UpdateMarketingConsentRequest(bool EmailMarketing, bool SmsMarketing, bool WhatsAppMarketing);
 public record MarketingConsentResponse(bool EmailMarketing, bool SmsMarketing, bool WhatsAppMarketing, DateTime? UpdatedAt);

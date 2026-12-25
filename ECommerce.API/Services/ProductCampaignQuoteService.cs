@@ -2,13 +2,16 @@ using ECommerce.Domain.Entity;
 using ECommerce.Repository.Data;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
+using System.Globalization;
 
 namespace ECommerce.API.Services;
 
 public sealed class ProductCampaignQuoteService(ApplicationDbContext db)
 {
+    internal static StringComparer LocationComparer { get; } = StringComparer.Create(CultureInfo.GetCultureInfo("tr-TR"), true);
+    internal static string? NormalizeLocation(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim().Normalize();
     public async Task<ProductCampaignPackage?> GetActivePackageByIdAsync(int packageId, CancellationToken cancellationToken = default) =>
-        await db.ProductCampaignPackages
+        await db.ProductCampaignPackages.AsNoTracking()
             .Include(item => item.LocationRules.Where(rule => rule.IsActive && !rule.IsDeleted))
             .Include(item => item.LookupGroups.Where(group => group.IsActive && !group.IsDeleted))
                 .ThenInclude(group => group.Options.Where(option => option.IsActive && !option.IsDeleted))
@@ -23,7 +26,7 @@ public sealed class ProductCampaignQuoteService(ApplicationDbContext db)
         try { packageIds = JsonSerializer.Deserialize<List<int>>(product.CampaignPackageIdsJson ?? "[]") ?? []; }
         catch (JsonException) { packageIds = []; }
         if (packageIds.Count == 0) return [];
-        return await db.ProductCampaignPackages
+        return await db.ProductCampaignPackages.AsNoTracking()
             .Include(item => item.LocationRules.Where(rule => rule.IsActive && !rule.IsDeleted))
             .Include(item => item.LookupGroups.Where(group => group.IsActive && !group.IsDeleted))
                 .ThenInclude(group => group.Options.Where(option => option.IsActive && !option.IsDeleted))
@@ -34,7 +37,7 @@ public sealed class ProductCampaignQuoteService(ApplicationDbContext db)
 
     public async Task<ProductCampaignQuoteResult> QuoteAsync(int packageId, ProductCampaignQuoteRequest request, CancellationToken cancellationToken = default)
     {
-        var package = await db.ProductCampaignPackages
+        var package = await db.ProductCampaignPackages.AsNoTracking()
             .Include(item => item.LocationRules.Where(rule => rule.IsActive && !rule.IsDeleted))
             .Include(item => item.LookupGroups.Where(group => group.IsActive && !group.IsDeleted))
                 .ThenInclude(group => group.Options.Where(option => option.IsActive && !option.IsDeleted))
@@ -48,17 +51,16 @@ public sealed class ProductCampaignQuoteService(ApplicationDbContext db)
         catch (JsonException) { allowedPackageIds = []; }
         if (!allowedPackageIds.Contains(packageId)) throw new ArgumentException("Bu montaj paketi seçili ürün için tanımlı değil.");
 
-        var city = request.City?.Trim();
-        if (string.IsNullOrWhiteSpace(city)) throw new ArgumentException("Kampanyalı satın alma için şehir seçmelisiniz.");
-        var district = string.IsNullOrWhiteSpace(request.District) ? null : request.District.Trim();
-        var location = package.LocationRules
-            .Where(rule => string.Equals(rule.City, city, StringComparison.OrdinalIgnoreCase) &&
-                (rule.District == null || string.Equals(rule.District, district, StringComparison.OrdinalIgnoreCase)))
-            .OrderByDescending(rule => rule.District != null)
-            .ThenBy(rule => rule.SortOrder)
-            .FirstOrDefault();
-        if (location == null) throw new ArgumentException("Seçtiğiniz lokasyon bu kampanya için uygun değil.");
-
+        var city = NormalizeLocation(request.City);
+        var district = NormalizeLocation(request.District);
+        if (city == null || city.Length > 100 || district?.Length > 100)
+            throw new ArgumentException("Geçerli bir şehir ve ilçe seçmelisiniz.");
+        var cityRules = package.LocationRules.Where(rule => LocationComparer.Equals(NormalizeLocation(rule.City), city)).ToList();
+        var exactRules = cityRules.Where(rule => district != null && LocationComparer.Equals(NormalizeLocation(rule.District), district)).ToList();
+        var matching = exactRules.Count > 0 ? exactRules : cityRules.Where(rule => NormalizeLocation(rule.District) == null).ToList();
+        if (matching.Count != 1)
+            throw new ArgumentException(matching.Count == 0 ? "Seçtiğiniz lokasyon bu kampanya için uygun değil." : "Bu lokasyon için birden fazla fiyat tanımlanmış; lütfen destek ile görüşün.");
+        var location = matching[0];
         var optionIds = (request.OptionIds ?? []).Where(id => id > 0).Distinct().ToHashSet();
         var allOptions = package.LookupGroups.SelectMany(group => group.Options).ToList();
         if (optionIds.Any(id => allOptions.All(option => option.Id != id)))

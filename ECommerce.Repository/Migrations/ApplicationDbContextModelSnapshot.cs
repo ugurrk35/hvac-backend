@@ -2466,6 +2466,10 @@ namespace ECommerce.Repository.Migrations
                     b.Property<decimal?>("DiscountPrice")
                         .HasColumnType("numeric");
 
+                    b.Property<string>("YouTubeVideoId")
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)");
+
                     b.Property<string>("DocumentsDetails")
                         .IsRequired()
                         .HasColumnType("text");

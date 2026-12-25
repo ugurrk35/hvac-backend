@@ -1,4 +1,4 @@
-﻿using ECommerce.Domain.Dtos;
+using ECommerce.Domain.Dtos;
 using ECommerce.Domain.Entity;
 using ECommerce.Domain.Interfaces;
 using ECommerce.Service.Abstract;
@@ -154,6 +154,8 @@ namespace ECommerce.Service.Concrete
                         Price = GetUnitPrice(ci),
                         TotalPrice = GetUnitPrice(ci) * ci.Quantity,
                         PersonalizationText = ci.PersonalizationText,
+                        ProductCampaignPackageId = ci.ProductCampaignPackageId,
+                        CampaignSnapshotJson = ci.CampaignSnapshotJson,
                         Attributes = attributes,
                     };
                 }).ToList()
@@ -330,6 +332,7 @@ namespace ECommerce.Service.Concrete
             x.ProductAttributeCombinationId == item.ProductAttributeCombinationId &&
             x.ProductCampaignPackageId == item.ProductCampaignPackageId &&
             x.UnitPriceSnapshot == item.UnitPriceSnapshot &&
+            string.Equals(x.CampaignSnapshotJson, item.CampaignSnapshotJson, StringComparison.Ordinal) &&
             string.Equals(x.PersonalizationText ?? string.Empty, item.PersonalizationText ?? string.Empty, StringComparison.OrdinalIgnoreCase) &&
             string.Equals(BuildAttributeSelectionFingerprint(x.AttributeSelections), incomingAttributeFingerprint, StringComparison.Ordinal));
 

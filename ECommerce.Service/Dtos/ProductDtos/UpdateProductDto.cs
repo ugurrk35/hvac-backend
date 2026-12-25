@@ -1,4 +1,4 @@
-﻿using ECommerce.Service.Dtos.ProductAttributeCombinationDtos;
+using ECommerce.Service.Dtos.ProductAttributeCombinationDtos;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -32,6 +32,9 @@ namespace ECommerce.Service.Dtos.ProductDtos
         public string TechnicalDetails { get; set; }
         public string DeliveryInstallationDetails { get; set; }
         public string DocumentsDetails { get; set; }
+        [YouTubeVideoUrl]
+        [System.Text.Json.Serialization.JsonPropertyName("youtubeVideoUrl")]
+        public string? YouTubeVideoUrl { get; set; }
 
         [Required]
         [Range(0.01, double.MaxValue)]

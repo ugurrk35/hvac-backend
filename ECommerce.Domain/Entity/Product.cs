@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -18,6 +18,8 @@ namespace ECommerce.Domain.Entity
         public string TechnicalDetails { get; set; } = string.Empty; // Ürüne özel teknik bilgi sekmesi
         public string DeliveryInstallationDetails { get; set; } = string.Empty; // Ürüne özel teslimat ve montaj bilgisi
         public string DocumentsDetails { get; set; } = string.Empty; // Ürüne özel doküman açıklaması
+        [MaxLength(11)]
+        public string? YouTubeVideoId { get; set; }
         public decimal BasePrice { get; set; }                       // Fiyat
         public decimal? DiscountPrice { get; set; }                  // İndirimli fiyat
         public decimal? CampaignStartingPrice { get; set; }          // Ürüne özel kampanya başlangıç fiyatı
