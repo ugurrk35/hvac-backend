@@ -52,6 +52,23 @@ namespace ECommerce.API.Controllers.Admin
             return await _db.Categories.CountAsync(c => ids.Contains(c.Id) && c.IsActive && !c.IsDeleted) == ids.Length;
         }
 
+        private async Task<bool> AttributeAssignmentsAreValidAsync(IEnumerable<IEnumerable<(int AttributeId, int? ValueId)>> combinations)
+        {
+            var rows = combinations.Select(values => values.ToArray()).ToArray();
+            if (rows.Any(values => values.GroupBy(value => value.AttributeId).Any(group => group.Count() > 1))) return false;
+            var assignments = rows.SelectMany(values => values).Distinct().ToArray();
+            if (assignments.Length == 0) return true;
+            if (assignments.Any(value => value.AttributeId <= 0 || value.ValueId < 0)) return false;
+            var attributeIds = assignments.Select(value => value.AttributeId).Distinct().ToArray();
+            var attributes = await _db.ProductAttributes.AsNoTracking().Where(attribute => attributeIds.Contains(attribute.Id) && attribute.IsActive && !attribute.IsDeleted).ToDictionaryAsync(attribute => attribute.Id);
+            if (attributes.Count != attributeIds.Length) return false;
+            var valueIds = assignments.Where(value => value.ValueId is > 0).Select(value => value.ValueId!.Value).Distinct().ToArray();
+            var valuesById = await _db.ProductAttributeValues.AsNoTracking().Where(value => valueIds.Contains(value.Id) && value.IsActive && !value.IsDeleted && !string.IsNullOrWhiteSpace(value.Value)).ToDictionaryAsync(value => value.Id);
+            return assignments.All(assignment => attributes[assignment.AttributeId].IsPersonalizationText
+                ? assignment.ValueId is null or 0
+                : assignment.ValueId is > 0 && valuesById.TryGetValue(assignment.ValueId.Value, out var value) && value.ProductAttributeId == assignment.AttributeId);
+        }
+
         private async Task<bool> SlugBelongsToAnotherEntityAsync(string slug, int entityId) =>
             await _db.Categories.AnyAsync(c => c.Slug == slug && !c.IsDeleted)
             || await _db.DomainRoutes.AnyAsync(r => r.Slug == slug && (r.EntityType != "product" || r.EntityId != entityId));
@@ -173,6 +190,8 @@ namespace ECommerce.API.Controllers.Admin
                 updateDto.Slug = updateDto.Slug.Trim();
                 if (!await CategoryIdsAreValidAsync(updateDto.CategoryId, updateDto.AdditionalCategoryIds))
                     return BadRequest(BaseResponse.CreateFailure("One or more category IDs are invalid or inactive"));
+                if (!await AttributeAssignmentsAreValidAsync((updateDto.AttributeCombinations ?? []).Select(combination => (combination.Values ?? []).Select(value => (value.ProductAttributeId, value.ProductAttributeValueId)))))
+                    return BadRequest(BaseResponse.CreateFailure("Özellik değerleri seçilen özelliklere ait, etkin ve tekrarsız olmalıdır."));
                 if (await SlugBelongsToAnotherEntityAsync(updateDto.Slug, id))
                     return Conflict(BaseResponse.CreateFailure("Slug already belongs to another entity"));
                 var isSlugUnique = await _productService.IsSlugUniqueAsync(updateDto.Slug, id);
@@ -315,6 +334,8 @@ namespace ECommerce.API.Controllers.Admin
                 // Slug uniqueness check
                 if (!await CategoryIdsAreValidAsync(createDto.CategoryId, createDto.AdditionalCategoryIds))
                     return BadRequest(BaseResponse.CreateFailure("One or more category IDs are invalid or inactive"));
+                if (!await AttributeAssignmentsAreValidAsync((createDto.AttributeCombinations ?? []).Select(combination => (combination.AttributeValues ?? []).Select(value => (value.ProductAttributeId, value.ProductAttributeValueId)))))
+                    return BadRequest(BaseResponse.CreateFailure("Özellik değerleri seçilen özelliklere ait, etkin ve tekrarsız olmalıdır."));
                 if (await SlugBelongsToAnotherEntityAsync(createDto.Slug, 0))
                     return Conflict(BaseResponse.CreateFailure("Slug already belongs to another entity"));
                 var isSlugUnique = await _productService.IsSlugUniqueAsync(createDto.Slug);

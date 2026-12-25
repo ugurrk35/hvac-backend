@@ -213,19 +213,21 @@ namespace ECommerce.Service.Concrete
 
             // Apply additional filters
             var query = allFilteredProducts.AsQueryable();
+            if (filter.StorefrontOnly) query = query.Where(p => p.IsActive && p.IsPublished && !p.IsDeleted);
             if (filter.AttributeValueIds?.Count > 0)
             {
                 var requested = filter.AttributeValueIds.Distinct().ToHashSet();
                 var selectedValues = await _dbContext.ProductAttributeValues.AsNoTracking()
-                    .Where(v => requested.Contains(v.Id) && !v.IsDeleted && !v.ProductAttribute.IsDeleted && !v.ProductAttribute.IsPersonalizationText)
+                    .Where(v => requested.Contains(v.Id) && !v.IsDeleted && v.IsActive && !v.ProductAttribute.IsDeleted && v.ProductAttribute.IsActive && !v.ProductAttribute.IsPersonalizationText && !string.IsNullOrWhiteSpace(v.Value))
                     .Select(v => new { v.Id, v.ProductAttributeId }).ToListAsync();
                 var groups = selectedValues.GroupBy(v => v.ProductAttributeId)
                     .Select(g => g.Select(v => v.Id).ToHashSet()).ToList();
                 if (!requested.SetEquals(groups.SelectMany(group => group)))
                     query = query.Where(_ => false);
                 else
-                    query = query.Where(p => groups.All(group => p.ProductAttributeCombination.Any(c => !c.IsDeleted &&
-                        c.ProductAttributeCombinationValues.Any(v => !v.IsDeleted && v.ProductAttributeValueId.HasValue && group.Contains(v.ProductAttributeValueId.Value)))));
+                    query = query.Where(p => p.ProductAttributeCombination.Any(c => !c.IsDeleted && c.IsActive &&
+                        groups.All(group => c.ProductAttributeCombinationValues.Any(v => !v.IsDeleted && v.IsActive && v.ProductAttributeValueId.HasValue && group.Contains(v.ProductAttributeValueId.Value) &&
+                            v.ProductAttributeValue != null && !v.ProductAttributeValue.IsDeleted && v.ProductAttributeValue.IsActive && v.ProductAttributeValue.ProductAttributeId == v.ProductAttributeId))));
             }
 
             if (!string.IsNullOrWhiteSpace(filter.Size))
@@ -268,7 +270,7 @@ namespace ECommerce.Service.Concrete
             }
 
             // Apply sorting
-            query = filter.SortBy?.ToLower() switch
+            var ordered = filter.SortBy?.ToLower() switch
             {
                 "price" => filter.SortOrder?.ToLower() == "desc"
                     ? query.OrderByDescending(p => p.DiscountPrice ?? p.BasePrice)
@@ -281,12 +283,14 @@ namespace ECommerce.Service.Concrete
                     : query.OrderBy(p => p.Name),
                 _ => query.OrderBy(p => p.Name)
             };
+            query = ordered.ThenBy(p => p.Id);
 
             var totalCount = query.Count();
 
             // Apply pagination
-            var products = query
-                .Skip((filter.PageNumber - 1) * filter.PageSize)
+            var offset = ((long)filter.PageNumber - 1) * filter.PageSize;
+            var products = offset >= totalCount ? new List<Product>() : query
+                .Skip((int)offset)
                 .Take(filter.PageSize)
                 .ToList();
 

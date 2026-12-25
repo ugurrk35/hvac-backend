@@ -99,7 +99,7 @@ namespace ECommerce.API.Controllers
                 return BadRequest(DataResponse<ProductFilterOptionsResponse>.CreateFailure("Invalid category ID"));
 
             var candidates = await _context.Products.AsNoTracking()
-                .Where(product => product.IsPublished && !product.IsDeleted)
+                .Where(product => product.IsPublished && product.IsActive && !product.IsDeleted)
                 .Select(product => new { product.Id, product.CategoryId, product.AdditionalCategoryIdsJson, product.Brand, Price = product.DiscountPrice ?? product.BasePrice })
                 .ToListAsync();
             var categoryProducts = candidates.Where(product => product.CategoryId == categoryId ||
@@ -109,11 +109,11 @@ namespace ECommerce.API.Controllers
 
             var attributeValues = await _context.ProductAttributeCombinationValues
                 .AsNoTracking()
-                .Where(item => !item.IsDeleted
-                    && !item.ProductAttributeCombination.IsDeleted
+                .Where(item => !item.IsDeleted && item.IsActive
+                    && !item.ProductAttributeCombination.IsDeleted && item.ProductAttributeCombination.IsActive
                     && categoryProductIds.Contains(item.ProductAttributeCombination.ProductId)
-                    && !item.ProductAttribute.IsDeleted
-                    && (item.ProductAttributeValue == null || !item.ProductAttributeValue.IsDeleted))
+                    && !item.ProductAttribute.IsDeleted && item.ProductAttribute.IsActive
+                    && (item.ProductAttributeValue == null || (!item.ProductAttributeValue.IsDeleted && item.ProductAttributeValue.IsActive && item.ProductAttributeValue.ProductAttributeId == item.ProductAttributeId)))
                 .Select(item => new
                 {
                     AttributeId = item.ProductAttributeId,
@@ -238,7 +238,8 @@ namespace ECommerce.API.Controllers
             {
                 // Bu uç nokta mağaza vitrini içindir. Taslaklar yalnızca yönetim uç noktalarından görülebilir.
                 filter.IsPublished = true;
-                if (filter.PageNumber < 1 || filter.PageSize < 1 || filter.PageSize > 100 || filter.AttributeValueIds.Count > 100)
+                filter.StorefrontOnly = true;
+                if (filter.PageNumber < 1 || filter.PageSize < 1 || filter.PageSize > 100 || filter.AttributeValueIds.Count > 100 || filter.AttributeValueIds.Any(id => id <= 0) || filter.CategoryId is <= 0 || filter.MinPrice is < 0 || filter.MaxPrice is < 0 || filter.MinPrice > filter.MaxPrice)
                     return BadRequest(BaseResponse.CreateFailure("Invalid pagination or filters"));
                 var (products, totalCount) = await _productService.GetPagedProductsAsync(filter);
                 var productDtos = products.Select(product => product.ToListDto()).ToList();

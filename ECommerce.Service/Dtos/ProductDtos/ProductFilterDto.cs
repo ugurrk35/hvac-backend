@@ -21,6 +21,7 @@ namespace ECommerce.Service.Dtos.ProductDtos
         public List<int> AttributeValueIds { get; set; } = new();
         public string? Brand { get; set; }
         public bool? IsPublished { get; set; }
+        public bool StorefrontOnly { get; set; }
         public string SortBy { get; set; } = "name"; // name, price, date, popularity
         public string SortOrder { get; set; } = "asc"; // asc, desc
         public int PageNumber { get; set; } = 1;

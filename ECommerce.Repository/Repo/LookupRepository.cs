@@ -46,7 +46,7 @@ namespace ECommerce.Repository.Repo
         public async Task<List<LookupPersonalizationDto>> GetProductAttributesAsync()
         {
             return await _context.ProductAttributes
-                //.Where(p => p.IsActive)
+                .Where(p => p.IsActive && !p.IsDeleted)
                 .Select(p => new LookupPersonalizationDto
                 {
                     Id = p.Id,
@@ -64,7 +64,7 @@ namespace ECommerce.Repository.Repo
         public async Task<List<LookupDto>> GetProductAttributeValuesByAttributeIdAsync(int productAttributeId)
         {
             return await _context.ProductAttributeValues
-                .Where(p => p.ProductAttributeId == productAttributeId)
+                .Where(p => p.ProductAttributeId == productAttributeId && p.IsActive && !p.IsDeleted && p.ProductAttribute.IsActive && !p.ProductAttribute.IsDeleted && !string.IsNullOrWhiteSpace(p.Value))
                 .Select(p => new LookupDto
                 {
                     Id = p.Id,

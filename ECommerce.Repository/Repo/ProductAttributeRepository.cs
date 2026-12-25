@@ -19,7 +19,7 @@ namespace ECommerce.Repository.Repo
         public async Task<IEnumerable<ProductAttribute>> GetAttributesWithValuesAsync()
         {
             return await _dbContext.ProductAttributes
-                .Include(a => a.ProductAttributeValues)
+                .Include(a => a.ProductAttributeValues.Where(v => !v.IsDeleted))
                 .Where(a => !a.IsDeleted)
             .ToListAsync();
         }

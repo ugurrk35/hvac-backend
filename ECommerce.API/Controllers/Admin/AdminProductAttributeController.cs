@@ -47,6 +47,10 @@ namespace ECommerce.API.Controllers.Admin
         [HttpPost]
         public async Task<ActionResult<DataResponse<ProductAttributeDto>>> Create(ProductAttributeCreateDto dto)
         {
+            var valueNames = (dto.ProductAttributeValues ?? []).Select(value => value.Value?.Trim() ?? "").ToArray();
+            if (string.IsNullOrWhiteSpace(dto.Name) || (dto.IsPersonalizationText && valueNames.Length != 0) || (!dto.IsPersonalizationText && (valueNames.Length == 0 || valueNames.Any(string.IsNullOrWhiteSpace) || valueNames.Distinct(StringComparer.OrdinalIgnoreCase).Count() != valueNames.Length)))
+                return BadRequest(DataResponse<ProductAttributeDto>.CreateFailure("Özellik adı ve boş olmayan, tekrarsız özellik değerleri gereklidir."));
+            dto.Name = dto.Name.Trim();
             var entity = dto.ToEntity();
             var now = DateTime.UtcNow;
             var auditUser = User.FindFirst("sub")?.Value ?? User.Identity?.Name ?? "system";
@@ -59,6 +63,7 @@ namespace ECommerce.API.Controllers.Admin
 
             foreach (var value in entity.ProductAttributeValues)
             {
+                value.Value = value.Value.Trim();
                 value.CreatedAt = now;
                 value.CreatedBy = auditUser;
                 value.IsActive = true;
@@ -87,8 +92,25 @@ namespace ECommerce.API.Controllers.Admin
             if (entity == null)
                 return NotFound();
 
-            // 2. DTO'daki değişiklikleri mevcut entity üzerine uygula
-            dto.ApplyTo(entity);
+            var requested = dto.ProductAttributeValues ?? [];
+            var valueNames = requested.Select(value => value.Value?.Trim() ?? "").ToArray();
+            var existingValues = entity.ProductAttributeValues.ToDictionary(value => value.Id);
+            if (string.IsNullOrWhiteSpace(dto.Name) || (dto.Id != 0 && dto.Id != id) || requested.Any(value => value.Id < 0) || requested.Where(value => value.Id > 0).GroupBy(value => value.Id).Any(group => group.Count() > 1) || requested.Any(value => value.Id > 0 && !existingValues.ContainsKey(value.Id)) || (dto.IsPersonalizationText && valueNames.Length != 0) || (!dto.IsPersonalizationText && (valueNames.Length == 0 || valueNames.Any(string.IsNullOrWhiteSpace) || valueNames.Distinct(StringComparer.OrdinalIgnoreCase).Count() != valueNames.Length)))
+                return BadRequest(DataResponse<ProductAttributeUpdateDto>.CreateFailure("Geçersiz veya tekrarlanan özellik değerleri."));
+
+            // Preserve IDs and historical order/variant references. Removed values are hidden rather than deleted.
+            entity.Name = dto.Name.Trim(); entity.IsPersonalizationText = dto.IsPersonalizationText;
+            entity.TextPrompt = dto.TextPrompt; entity.MaxLength = dto.MaxLength;
+            var keptIds = requested.Where(value => value.Id > 0).Select(value => value.Id).ToHashSet();
+            foreach (var value in existingValues.Values.Where(value => !keptIds.Contains(value.Id))) { value.IsDeleted = true; value.IsActive = false; }
+            foreach (var incoming in requested)
+            {
+                if (incoming.Id > 0)
+                {
+                    var value = existingValues[incoming.Id]; value.Value = incoming.Value.Trim(); value.PriceModifier = incoming.PriceModifier; value.IsActive = true;
+                }
+                else entity.ProductAttributeValues.Add(new ProductAttributeValue { Value = incoming.Value.Trim(), PriceModifier = incoming.PriceModifier, ProductAttributeId = entity.Id, IsActive = true });
+            }
 
             // 3. Audit alanlarını set et
             entity.LastModifiedAt = DateTime.UtcNow;
@@ -117,7 +139,7 @@ namespace ECommerce.API.Controllers.Admin
 
             await _productAttributeService.UpdateAsync(entity);
 
-            var result = new ProductAttributeUpdateDto { Id = entity.Id, Name = entity.Name, IsPersonalizationText = entity.IsPersonalizationText, TextPrompt = entity.TextPrompt, MaxLength = entity.MaxLength, ProductAttributeValues = entity.ProductAttributeValues.Select(value => new ProductAttributeValueUpdateDto { Id = value.Id, Value = value.Value, PriceModifier = value.PriceModifier }).ToList() };
+            var result = new ProductAttributeUpdateDto { Id = entity.Id, Name = entity.Name, IsPersonalizationText = entity.IsPersonalizationText, TextPrompt = entity.TextPrompt, MaxLength = entity.MaxLength, ProductAttributeValues = entity.ProductAttributeValues.Where(value => !value.IsDeleted && value.IsActive).Select(value => new ProductAttributeValueUpdateDto { Id = value.Id, Value = value.Value, PriceModifier = value.PriceModifier }).ToList() };
             return Ok(DataResponse<ProductAttributeUpdateDto>.CreateSuccess(result, "Attribute updated successfully"));
         }
 
