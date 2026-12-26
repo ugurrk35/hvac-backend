@@ -1822,5 +1822,17 @@
     "label": "Kenarlık #173C55 (focus) · .cta:focus-visible",
     "group": "Butonlar",
     "defaultValue": "#173C55"
-  }
+  },
+{"key":"theme-navigation-announcement-fg","label":"Üst duyuru şeridi yazısı","group":"Üst menü","defaultValue":"#174D78"},
+{"key":"theme-navigation-category-bg","label":"Kategori menüsü arka planı","group":"Üst menü","defaultValue":"#174D78"},
+{"key":"theme-navigation-category-text","label":"Kategori menüsü yazısı","group":"Üst menü","defaultValue":"#FFFFFF"},
+{"key":"theme-navigation-campaign-text","label":"Kampanyalar menü yazısı","group":"Üst menü","defaultValue":"#FFFFFF"},
+{"key":"theme-navigation-search-action-bg","label":"Arama düğmesi arka planı","group":"Üst menü","defaultValue":"#174D78"},
+{"key":"theme-navigation-search-action-text","label":"Arama düğmesi simgesi","group":"Üst menü","defaultValue":"#FFFFFF"},
+{"key":"theme-navigation-whatsapp-bg","label":"Menü WhatsApp arka planı","group":"Üst menü","defaultValue":"#25D366"},
+{"key":"theme-navigation-whatsapp-text","label":"Menü WhatsApp yazısı","group":"Üst menü","defaultValue":"#083D22"},
+{"key":"theme-navigation-cart-bg","label":"Üst sepet düğmesi arka planı","group":"Üst menü","defaultValue":"#174D78"},
+{"key":"theme-navigation-cart-text","label":"Üst sepet düğmesi yazısı","group":"Üst menü","defaultValue":"#FFFFFF"},
+{"key":"theme-navigation-cart-count-bg","label":"Sepet adet rozeti arka planı","group":"Üst menü","defaultValue":"#D8E95D"},
+{"key":"theme-navigation-cart-count-text","label":"Sepet adet rozeti yazısı","group":"Üst menü","defaultValue":"#174E3D"}
 ]
