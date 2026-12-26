@@ -1834,5 +1834,9 @@
 {"key":"theme-navigation-cart-bg","label":"Üst sepet düğmesi arka planı","group":"Üst menü","defaultValue":"#174D78"},
 {"key":"theme-navigation-cart-text","label":"Üst sepet düğmesi yazısı","group":"Üst menü","defaultValue":"#FFFFFF"},
 {"key":"theme-navigation-cart-count-bg","label":"Sepet adet rozeti arka planı","group":"Üst menü","defaultValue":"#D8E95D"},
-{"key":"theme-navigation-cart-count-text","label":"Sepet adet rozeti yazısı","group":"Üst menü","defaultValue":"#174E3D"}
+{"key":"theme-navigation-cart-count-text","label":"Sepet adet rozeti yazısı","group":"Üst menü","defaultValue":"#174E3D"},
+{"key":"theme-navigation-menu-hover-fg","label":"Menü hover yazı rengi","group":"Üst menü","defaultValue":"#FFFFFF"},
+{"key":"theme-navigation-menu-hover-bg","label":"Menü hover arka planı (şeffaf seçilebilir)","group":"Üst menü","defaultValue":"#F37021"},
+{"key":"theme-navigation-menu-hover-underline","label":"Menü hover hareketli alt çizgi","group":"Üst menü","defaultValue":"#FFFFFF"},
+{"key":"theme-navigation-menu-hover-shadow","label":"Menü hover gölgesi (şeffaf seçilebilir)","group":"Üst menü","defaultValue":"#692F0E47"}
 ]
